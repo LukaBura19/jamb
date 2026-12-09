@@ -41,12 +41,14 @@ col[6] = 28; assert.equal(J.sums(col).s2, 0, 'razlika se računa tek kad su upis
 col[7] = 8; assert.equal(J.sums(col).s2, 60, '(28-8)×3');
 Object.assign(col, { 8: 66, 9: 35, 10: 49, 11: 52, 12: 80 });
 assert.deepEqual(J.sums(col), { s1: 93, bonus: true, s2: 60, s3: 282, total: 435 });
+const neg = Array(13).fill(null); Object.assign(neg, { 0: 2, 6: 21, 7: 23 });
+assert.equal(J.sums(neg).s2, 0, 'Min > Max daje 0');
 const low = Array(13).fill(null); Object.assign(low, [1, 4, 6, 8, 10, 30]); // 59 -> bez bonusa
 assert.equal(J.sums(low).s1, 59);
 
 // pravila kolona
-function fresh(n = 2, nDice = 6) {
-  const s = J.newGame(nDice);
+function fresh(n = 2, nDice = 6, cols) {
+  const s = J.newGame(nDice, cols, 6);
   for (let i = 0; i < n; i++) J.join(s, 'p' + i, 'Igrač ' + i);
   J.start(s);
   return s;
@@ -82,12 +84,77 @@ assert.equal(J.canRoll(s), false);
 J.announce(s, 0);
 assert.equal(J.canRoll(s), true);
 
+// dodatne kolone
+const XC = ['r', 'dj', 'm', 'a', 'o'];
+s = fresh(2, 6, XC);
+assert.deepEqual(Object.keys(s.players[0].sheet), J.ALL, 'kolone u stalnom redosledu');
+assert.deepEqual(J.newGame(6, ['zzz', 'r']).cols, ['d', 's', 'u', 'n', 'r'], 'nepoznate kolone se odbacuju, osnovne ostaju');
+J.roll(s, () => 6);
+assert.ok(J.canWrite(s, 'r', 4), 'ručna posle 1. bacanja');
+assert.ok(J.canWrite(s, 'm', 6) && J.canWrite(s, 'm', 7) && !J.canWrite(s, 'm', 5), 'od sredine: Max i Min');
+assert.ok(J.canWrite(s, 'a', 0) && J.canWrite(s, 'a', 12) && !J.canWrite(s, 'a', 6), 'do sredine: 1 i Jamb');
+assert.ok(!J.canWrite(s, 'o', 0) && !J.canWrite(s, 'dj', 0), 'obavezna i dojava zaključane');
+J.roll(s, () => 6);
+assert.ok(!J.canWrite(s, 'r', 4), 'ručna ne posle 2. bacanja');
+J.write(s, 'm', 6); // Max u od sredine
+assert.equal(s.dir, null, 'bez najave nema dojave');
+J.roll(s, () => 5);
+assert.ok(J.canWrite(s, 'm', 6) && !J.canWrite(s, 'm', 5), 'drugi igrač: svoj listić');
+J.write(s, 'a', 12);
+// igrač 0 ponovo: od sredine sad ide na 6 (posle Max), do sredine kod igrača 1 počinje od Min ka gore
+J.roll(s, () => 4);
+assert.ok(J.canWrite(s, 'm', 5) && !J.canWrite(s, 'm', 6) && J.canWrite(s, 'm', 7));
+// najava -> dojava za sledećeg
+J.announce(s, 9); J.roll(s, () => 4); J.write(s, 'n', 9);
+assert.equal(s.dir, 9);
+assert.equal(J.forced(s), 9, 'sledeći igrač mora triling u dojavi');
+J.roll(s, () => 2);
+assert.ok(J.canWrite(s, 'dj', 9) && !J.canWrite(s, 's', 9) && !J.canAnnounce(s, 3), 'dojava: samo to polje, bez najave');
+J.roll(s, () => 2); J.roll(s, () => 2);
+J.write(s, 'dj', 9);
+assert.equal(s.players[1].sheet.dj[9], 26);
+assert.equal(s.dir, null);
+// dojava već popunjena -> nema obaveze
+s = fresh(2, 6, ['dj']);
+s.players[1].sheet.dj[3] = 0;
+J.roll(s, () => 4); J.announce(s, 3); J.write(s, 'n', 3);
+assert.equal(J.forced(s), null);
+// obavezna tek kad je sve ostalo puno, redom
+s = fresh(1, 6, ['o']);
+for (const c of ['d', 's', 'u', 'n']) s.players[0].sheet[c].fill(1);
+J.roll(s, () => 1);
+assert.ok(J.canWrite(s, 'o', 0) && !J.canWrite(s, 'o', 1));
+// ostala samo ručna -> nema drugog bacanja
+s = fresh(1, 6, ['r']);
+for (const c of ['d', 's', 'u', 'n']) s.players[0].sheet[c].fill(1);
+J.roll(s, () => 3);
+assert.equal(J.canRoll(s), false);
+// broj igrača
+s = J.newGame(6, [], 3);
+['a', 'b', 'c'].forEach(id => J.join(s, id, id));
+assert.equal(J.join(s, 'd', 'd'), false, 'najviše 3');
+J.setup(s, { max: 2 });
+assert.equal(s.max, 3, 'ne ispod broja već prijavljenih');
+J.setup(s, { max: 9 }); assert.equal(s.max, 6);
+assert.equal(J.join(s, 'd', 'd'), undefined);
+// prekid
+s = fresh(2);
+J.roll(s, () => 6); J.write(s, 's', 5);
+assert.notEqual(J.abort(s), false);
+assert.ok(s.phase === 'end' && s.aborted && s.endedAt);
+assert.equal(J.total(s.players[0].sheet), 30);
+assert.equal(J.abort(s), false);
+J.toLobby(s); assert.equal(s.phase, 'lobby');
+const g1 = (J.start(s), s.gid);
+assert.ok(g1 && !s.aborted && J.total(s.players[0].sheet) === 0);
+
 // cela nasumična partija: nikad zaglavljena, tačno 52 poteza po igraču, zbir se slaže
-function playout(n, nDice, seed) {
+function playout(n, nDice, seed, cols) {
   let x = seed;
   const rnd = () => (x = (x * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
   const d6 = () => 1 + Math.floor(rnd() * 6);
-  const g = fresh(n, nDice);
+  const g = fresh(n, nDice, cols);
+  const nc = g.cols.length;
   let turns = 0;
   while (g.phase === 'play') {
     const who = g.turn;
@@ -101,8 +168,8 @@ function playout(n, nDice, seed) {
       }
       if (J.canRoll(g) && rnd() < 0.6) { g.dice.forEach((_, i) => rnd() < 0.4 && J.hold(g, i)); J.roll(g, d6); continue; }
       const legal = [];
-      for (const c of J.COLS) for (let r = 0; r < 13; r++) if (J.canWrite(g, c, r)) legal.push([c, r]);
-      if (!legal.length) { assert.ok(J.canRoll(g) || J.canAnnounce(g, sh.n.indexOf(null)), 'zaglavljeno'); if (J.canRoll(g)) J.roll(g, d6); else J.announce(g, sh.n.indexOf(null)); continue; }
+      for (const c of g.cols) for (let r = 0; r < 13; r++) if (J.canWrite(g, c, r)) legal.push([c, r]);
+      if (!legal.length) { assert.ok(J.canRoll(g) || J.canAnnounce(g, sh.n.indexOf(null)), 'zaglavljeno ' + JSON.stringify(g)); if (J.canRoll(g)) J.roll(g, d6); else J.announce(g, sh.n.indexOf(null)); continue; }
       const [c, r] = legal[Math.floor(rnd() * legal.length)];
       assert.notEqual(J.write(g, c, r), false);
       break;
@@ -110,16 +177,19 @@ function playout(n, nDice, seed) {
     turns++;
     if (g.phase === 'play') assert.equal(g.turn, (who + 1) % n);
   }
-  assert.equal(turns, 52 * n);
+  assert.equal(turns, 13 * nc * n);
   for (const p of g.players) {
     assert.ok(J.full(p.sheet));
-    assert.equal(J.total(p.sheet), J.COLS.reduce((t, c) => t + J.sums(p.sheet[c]).total, 0));
+    assert.equal(J.total(p.sheet), g.cols.reduce((t, c) => t + J.sums(p.sheet[c]).total, 0));
     assert.ok(Number.isInteger(J.total(p.sheet)));
   }
   assert.notEqual(J.rematch(g), false);
   assert.deepEqual([g.phase, g.turn, J.total(g.players[0].sheet)], ['play', 1 % n, 0], 'revanš: prazni listići, počinje sledeći igrač');
   return g;
 }
-for (let seed = 1; seed <= 300; seed++) playout(1 + (seed % 4), seed % 2 ? 5 : 6, seed);
+for (let seed = 1; seed <= 600; seed++) {
+  const cols = XC.filter((_, i) => (seed >> i) & 1); // sve kombinacije dodatnih kolona
+  playout(1 + (seed % 6), seed % 2 ? 5 : 6, seed, cols);
+}
 
-console.log('OK — bodovanje, pravila kolona i 300 nasumičnih partija');
+console.log('OK — bodovanje, pravila svih kolona i 600 nasumičnih partija (1–6 igrača, sve kombinacije kolona)');

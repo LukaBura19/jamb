@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jamb</title>
-<meta name="description" content="Jamb za dvoje (ili do četvoro) — otvori link i igraj.">
+<meta name="description" content="Jamb za 2–6 igrača — otvori link i igraj.">
 <meta property="og:title" content="Jamb — hajde na partiju">
 <meta property="og:description" content="Otvori link, upiši ime i bacaj kockice.">
 <meta name="theme-color" content="#f3f3f1">
@@ -196,6 +196,59 @@ tr.tot th,tr.tot td{height:54px;font-size:21px;font-weight:900;border-top:2px so
 .rules:not([open]) summary{border-bottom:0;padding-bottom:0}
 .rules ul{margin:14px 0 0;padding-left:18px;color:var(--ink2)}
 .rules li{margin:8px 0}
+/* podešavanja partije */
+.set{margin:16px 0 0}
+.set:first-of-type{margin-top:4px}
+.set .l{display:flex;align-items:baseline;gap:8px}
+.set .l span{margin-left:auto;font-weight:600;color:var(--mute);font-size:13px}
+.chips .chip:disabled{opacity:.35;cursor:default}
+.presets{display:flex;gap:6px;margin:0 0 8px}
+.presets .pill{height:30px;font-size:13px;padding:0 11px}
+.opts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 0;border-bottom:1px solid var(--line);text-align:left}
+.opt:disabled{cursor:default}
+.opt .sym{width:34px;height:34px;flex:none;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:15px}
+.opt[aria-pressed=true] .sym{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt b{display:block;font-size:15px}
+.opt small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.opt .sw{margin-left:auto;flex:none;width:42px;height:26px;border-radius:99px;background:#dcdcd8;position:relative;transition:background .15s}
+.opt .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.opt[aria-pressed=true] .sw{background:var(--red)}
+.opt[aria-pressed=true] .sw::after{transform:translateX(16px)}
+.opt.base .sw{background:#bdbdb8}
+.ro .opt .sw{display:none}
+
+/* listić sa više kolona: vodoravno klizanje, prva kolona stoji */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tw th[scope=row],.tw thead th:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}
+.tw tr.sum th{background:#f6f6f4}
+.sheets{grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.sheets{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--minw,320px)),1fr))}}
+
+/* prekid */
+.btn.stop{flex:none!important;width:58px;padding:0;flex-direction:column;gap:3px;font-size:11px;font-weight:700;line-height:1}
+.btn.stop svg{width:16px;height:16px}
+.btn.ghostw{background:transparent;color:#fff;border:1.5px solid #ffffff45}
+.wait{flex:1;min-width:0}
+.waitrow{display:flex;align-items:center;gap:8px}
+dialog.dlg{border:0;border-radius:24px;padding:24px 20px 20px;width:min(92vw,380px);box-shadow:0 24px 70px #0005;color:var(--ink)}
+dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.dlg h3{font-size:24px;font-weight:900;letter-spacing:-.6px;margin:0 0 8px}
+.dlg p{margin:0 0 20px;color:var(--ink2)}
+
+/* istorija */
+.wins{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.wins span{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-weight:700;font-size:14px}
+.wins b{font-weight:900}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.hist li:last-child{border-bottom:0}
+.hist b{display:block;font-size:15px;overflow-wrap:anywhere}
+.hist small{color:var(--mute);font-size:13px}
+.res{margin-left:auto;flex:none;font-size:12px;font-weight:800;border-radius:8px;padding:4px 9px;background:var(--soft);border:1px solid var(--line);color:var(--ink2)}
+.res.w{background:var(--ink);border-color:var(--ink);color:#fff}
+.res.l{color:var(--red);border-color:#f6c9c6;background:#fdeceb}
+.more{border:0;background:none;color:var(--mute);font-weight:700;padding:12px 0 0;font-size:14px}
 @media(prefers-reduced-motion:reduce){.idle .cube,.typing i{animation:none}.die{transition:none}}
 </style>
 </head>
@@ -205,8 +258,13 @@ tr.tot th,tr.tot td{height:54px;font-size:21px;font-weight:900;border-top:2px so
   <main id="main"><p class="mute" style="text-align:center">Učitavanje…</p></main>
 </div>
 <div class="bar" id="bar" hidden></div>
+<dialog class="dlg" id="dlg">
+  <h3>Prekinuti partiju?</h3>
+  <p>Partija se završava za sve igrače i čuva se u istoriji sa trenutnim poenima.</p>
+  <div class="row2"><button class="btn line" data-act="dlg-no">Nastavi igru</button><button class="btn red" data-act="abort">Prekini</button></div>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
-<script src="jamb.js"></script>
+<script src="jamb.js?v=4"></script>
 <script>
 'use strict';
 const J = window.Jamb;
@@ -214,16 +272,30 @@ const J = window.Jamb;
 // Šifra sobe je jedina zaštita i kockice baca klijent; sopstveni server ako zatreba privatnost ili zaštita od varanja.
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ARROW = d => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const COLSYM = { d: ARROW('<path d="M8 2v12M3.5 9.5L8 14l4.5-4.5"/>'), s: ARROW('<path d="M8 2v12M4 5.5L8 2l4 3.5M4 10.5L8 14l4-3.5"/>'), u: ARROW('<path d="M8 14V2M3.5 6.5L8 2l4.5 4.5"/>'), n: 'N' };
-const COLNAME = { d: 'Nadole', s: 'Slobodna', u: 'Nagore', n: 'Najava' };
-const COLSHORT = { d: 'dole', s: 'slob.', u: 'gore', n: 'naj.' };
+const COLSYM = {
+  d: ARROW('<path d="M8 2v12M3.5 9.5L8 14l4.5-4.5"/>'),
+  s: ARROW('<path d="M8 2v12M4 5.5L8 2l4 3.5M4 10.5L8 14l4-3.5"/>'),
+  u: ARROW('<path d="M8 14V2M3.5 6.5L8 2l4.5 4.5"/>'),
+  n: 'N', r: 'R', dj: 'D',
+  m: ARROW('<path d="M8 6.2V1.5M8 9.8v4.7M4.8 4.6L8 1.5l3.2 3.1M4.8 11.4L8 14.5l3.2-3.1"/>'),
+  a: ARROW('<path d="M8 1.5v4.7M8 14.5V9.8M4.8 3.1L8 6.2l3.2-3.1M4.8 12.9L8 9.8l3.2 3.1"/>'),
+  o: 'O',
+};
+const COLNAME = { d: 'Nadole', s: 'Slobodna', u: 'Nagore', n: 'Najava', r: 'Ručna', dj: 'Dojava', m: 'Od sredine', a: 'Do sredine', o: 'Obavezna' };
+const COLSHORT = { d: 'dole', s: 'slob.', u: 'gore', n: 'naj.', r: 'ruč.', dj: 'doj.', m: 'od sr.', a: 'do sr.', o: 'obav.' };
+const COLDESC = {
+  d: 'Redom od jedinica do jamba', s: 'Bilo kojim redom', u: 'Redom od jamba do jedinica',
+  n: 'Posle prvog bacanja najaviš polje', r: 'Upisuje se samo iz prvog bacanja',
+  dj: 'Igraš ono što je prethodni igrač upravo najavio', m: 'Od Max ka jedinicama i od Min ka jambu',
+  a: 'Od jedinica ka Max i od jamba ka Min', o: 'Igra se poslednja, redom od 1 do jamba',
+};
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 // Rotacija kocke koja okreće stranu v ka gledaocu (strane: 1 napred, 6 pozadi, 3 desno, 4 levo, 2 gore, 5 dole).
 const ORI = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
 const ROLL_MS = 1500;
 
 const $ = s => document.querySelector(s);
-const main = $('#main'), bar = $('#bar'), topEl = $('#top');
+const main = $('#main'), bar = $('#bar'), topEl = $('#top'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -238,36 +310,66 @@ const orient = (v, z) => `rotateZ(${z}deg) rotateX(${ORI[v][0]}deg) rotateY(${OR
 const today = (() => {
   try { const s = new Date().toLocaleDateString('sr-Latn-RS', { weekday: 'long', day: 'numeric', month: 'long' }); return s[0].toUpperCase() + s.slice(1); } catch { return ''; }
 })();
+const STOP_ICON = '<svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2.2" fill="currentColor"/></svg>';
 
 const me = { id: store.get('jamb-id') || rid(10), name: store.get('jamb-name') || '' };
 store.set('jamb-id', me.id);
 let room = location.hash.slice(1).replace(/[^a-z0-9]/gi, '').slice(0, 20);
 let S = null, loaded = false, clients = [], sel = null, view = null, wantJoin = false, copied = false;
-let nd = 6, rollEnd = 0, screenName = '', screenHtml = '';
+let rollEnd = 0, screenName = '', screenHtml = '', histAll = false;
 
 // ---------- sinhronizacija ----------
 const topic = () => 'jamb-v1/' + room;
 const pub = c => { if (S && c.connected) c.publish(topic(), JSON.stringify(S), { qos: 1, retain: true }); };
 
+function makeClient(url) {
+  const c = mqtt.connect(url, { reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 20 });
+  c.seen = -1;
+  c.on('connect', () => {
+    c.seen = -1;
+    c.subscribe(topic(), { qos: 1 });
+    // Ako relej nema stanje (ili ima starije od našeg, npr. potez odigran bez veze), pošalji mu naše.
+    setTimeout(() => { loaded = true; if (S && c.connected && c.seen < S.v) pub(c); render(); }, 1500);
+    render();
+  });
+  c.on('message', (_, m, pkt) => onMessage(m.toString(), c, pkt.retain));
+  c.on('close', render);
+  c.on('error', () => {});
+  return c;
+}
+
 function connect() {
   if (!window.mqtt) { main.innerHTML = '<div class="card">Ne mogu da učitam mrežni deo igre. Proveri internet i osveži stranicu.</div>'; return; }
   try { S = JSON.parse(store.get('jamb-room-' + room)); } catch {}
   if (S) loaded = true;
-  clients = BROKERS.map(url => {
-    const c = mqtt.connect(url, { reconnectPeriod: 2000, connectTimeout: 8000 });
-    c.on('connect', () => {
-      c.seen = -1;
-      c.subscribe(topic(), { qos: 1 });
-      // Ako relej nema stanje (ili ima starije od našeg), pošalji mu naše.
-      setTimeout(() => { loaded = true; if (S && c.seen < S.v) pub(c); render(); }, 1500);
-      render();
-    });
-    c.on('message', (_, m, pkt) => onMessage(m.toString(), c, pkt.retain));
-    c.on('close', render);
-    c.on('error', () => {});
-    return c;
-  });
+  clients = BROKERS.map(makeClient);
   setTimeout(() => { if (!loaded) { loaded = true; render(); } }, 9000);
+}
+
+// Posle poziva / prelaska u WhatsApp telefon često ostavi mrtvu vezu: napravi novu i povuci najnovije stanje.
+function reconnect() {
+  if (!room || !clients.length) return;
+  clients.forEach(c => { try { c.end(true); } catch {} });
+  clients = BROKERS.map(makeClient);
+  render();
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (Date.now() - hiddenAt > 2000 || !clients.some(c => c.connected)) reconnect();
+  render();
+});
+window.addEventListener('online', reconnect);
+window.addEventListener('pageshow', e => { if (e.persisted) reconnect(); });
+
+// Ekran ostaje upaljen dok traje partija (telefon pored, dok pričate).
+let wake = null, waking = false;
+function keepAwake(on) {
+  if (!navigator.wakeLock) return;
+  if (!on) { if (wake) { wake.release().catch(() => {}); wake = null; } return; }
+  if (wake || waking || document.hidden) return;
+  waking = true;
+  navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener('release', () => { if (wake === w) wake = null; }); }, () => {}).finally(() => { waking = false; });
 }
 
 function onMessage(text, c, retained) {
@@ -289,10 +391,12 @@ function setState(t) {
   const rolled = prev && prev.phase === 'play' && S.phase === 'play' && S.rolls > 0 && (prev.turn !== S.turn || prev.rolls < S.rolls);
   const thrown = rolled ? S.dice.map((_, i) => i).filter(i => !S.held[i]) : [];
   if (thrown.length && !reduced) { rollEnd = Date.now() + ROLL_MS; setTimeout(render, ROLL_MS + 30); }
+  if (S.phase !== 'play' && dlg.open) dlg.close();
+  saveHistory();
   render();
   if (thrown.length) throwDice(thrown);
   // Dva istovremena ulaska: ako je moj pregažen, uđi ponovo.
-  if (wantJoin && S.phase === 'lobby' && mi < 0) act(s => J.join(s, me.id, me.name));
+  if (wantJoin && S.phase === 'lobby' && mi < 0 && S.players.length < J.maxOf(S)) act(s => J.join(s, me.id, me.name));
 }
 
 function act(fn) {
@@ -307,6 +411,43 @@ const myIndex = () => (S ? S.players.findIndex(p => p.id === me.id) : -1);
 const myTurn = () => !!(S && S.phase === 'play' && S.players[S.turn] && S.players[S.turn].id === me.id);
 const move = fn => { if (myTurn()) act(fn); };
 const rolling = () => Date.now() < rollEnd;
+
+// ---------- istorija (čuva se na ovom telefonu) ----------
+function loadHistory() { try { return JSON.parse(store.get('jamb-history')) || []; } catch { return []; } }
+function saveHistory() {
+  const mi = myIndex();
+  if (!S || S.phase !== 'end' || !S.gid || mi < 0) return;
+  const h = loadHistory();
+  if (h.some(x => x.gid === S.gid)) return;
+  h.unshift({ gid: S.gid, at: S.endedAt || Date.now(), aborted: !!S.aborted, cols: J.colsOf(S).length, players: S.players.map((p, i) => ({ name: p.name, total: J.total(p.sheet), me: i === mi })) });
+  store.set('jamb-history', JSON.stringify(h.slice(0, 100)));
+}
+
+function historyHtml() {
+  const h = loadHistory();
+  if (!h.length) return '';
+  const wins = {};
+  for (const g of h) {
+    if (g.aborted) continue;
+    const top = Math.max(...g.players.map(p => p.total));
+    const w = g.players.filter(p => p.total === top);
+    if (w.length === 1) wins[w[0].name] = (wins[w[0].name] || 0) + 1;
+  }
+  const fmt = t => { try { return new Date(t).toLocaleString('sr-Latn-RS', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+  const items = (histAll ? h : h.slice(0, 5)).map(g => {
+    const ps = [...g.players].sort((a, b) => b.total - a.total);
+    const mine = g.players.find(p => p.me) || {};
+    const top = ps[0].total, tie = ps.filter(p => p.total === top).length > 1;
+    const [cls, label] = g.aborted ? ['', 'Prekinuta'] : ps.length === 1 ? ['', 'Solo'] : tie && mine.total === top ? ['', 'Nerešeno'] : mine.total === top ? ['w', 'Pobeda'] : ['l', 'Poraz'];
+    return `<li><div><b>${ps.map(p => `${esc(p.name)} ${p.total}`).join(' · ')}</b><small>${fmt(g.at)} · ${g.cols} kolona</small></div><span class="res ${cls}">${label}</span></li>`;
+  }).join('');
+  const w = Object.entries(wins).sort((a, b) => b[1] - a[1]);
+  return `<section class="card"><div class="h">Istorija partija<span>${h.length}</span></div>
+    ${w.length ? `<div class="wins">${w.map(([n, k]) => `<span>${esc(n)} <b>${k}</b></span>`).join('')}</div>` : ''}
+    <ul class="hist">${items}</ul>
+    ${h.length > 5 ? `<button class="more" data-act="hist-all">${histAll ? 'Prikaži manje' : `Prikaži sve (${h.length})`}</button>` : ''}
+  </section>`;
+}
 
 // ---------- kockice ----------
 function dieHtml(v, i, tag = 'button') {
@@ -358,6 +499,7 @@ function throwDice(idx) {
 // ---------- prikaz ----------
 function render() {
   topEl.innerHTML = headerHtml();
+  keepAwake(!!S && S.phase === 'play');
   if (!room || (!S && loaded)) screen('form', formHtml(true));
   else if (!S) screen('wait', '<div class="card mute" style="text-align:center">Povezivanje…</div>');
   else if (S.phase === 'lobby') screen('lobby', myIndex() < 0 ? joinHtml() : lobbyHtml());
@@ -387,57 +529,76 @@ const LINK_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" st
 function headerHtml() {
   const on = clients.some(c => c.connected);
   const mark = Array.from({ length: 9 }, (_, k) => `<i${k === 4 ? ' class="r"' : [0, 2, 6, 8].includes(k) ? ' class="p"' : ''}></i>`).join('');
-  const net = room ? `<span class="net"><span class="dot${on ? ' ok' : ''}"></span>${on ? '' : 'nema veze'}</span>` : '';
+  const net = room && clients.length ? `<span class="net"><span class="dot${on ? ' ok' : ''}"></span>${on ? '' : 'povezivanje…'}</span>` : '';
   const inv = S && S.phase !== 'lobby' && myIndex() >= 0 ? `<button class="pill" data-act="invite">${LINK_ICON}${copied ? 'Kopirano ✓' : 'Pozovi'}</button>` : '';
   return `<div class="logo"><span class="mark">${mark}</span>Jamb</div><span class="sp"></span>${net}${inv}`;
 }
 
 const heroDice = () => `<div class="night idle">${[5, 3, 6].map(v => dieHtml(v, null, 'span')).join('')}</div>`;
+const nameField = () => `<label class="l" for="name">Tvoje ime</label>
+    <div class="field"><input id="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="npr. Pera" value="${esc(me.name)}"></div>`;
+const summary = s => `${s.players.length}/${J.maxOf(s)} igrača · ${s.nDice} kockica · ${J.colsOf(s).length} kolona`;
 
 function formHtml() {
   return `<section class="card hero">${heroDice()}<div class="body">
     <div class="eyebrow"><span class="dot"></span><b>Jamb</b> · ${today}</div>
     <h1 class="title">Nova<br>partija</h1>
-    <p class="lead">Napravi sobu, pošalji link i igrajte zajedno — svako sa svog telefona.</p>
-    <label class="l" for="name">Tvoje ime</label>
-    <div class="field"><input id="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="npr. Pera" value="${esc(me.name)}"></div>
-    <label class="l" style="margin-top:20px">Broj kockica</label>
-    <div class="chips"><button class="chip" data-act="nd" data-v="6" aria-pressed="${nd === 6}">6 kockica</button><button class="chip" data-act="nd" data-v="5" aria-pressed="${nd === 5}">5 kockica</button></div>
+    <p class="lead">Napravi sobu, izaberi kolone i broj igrača, pošalji link — svako igra sa svog telefona.</p>
+    ${nameField()}
+    <div style="height:20px"></div>
     <button class="btn red wide" data-act="create">Napravi igru</button>
     ${room ? '<p class="note">U ovoj sobi još nema igre, pa praviš novu.</p>' : ''}
-  </div></section>${rulesHtml()}`;
+  </div></section>${historyHtml()}${rulesHtml()}`;
 }
 
 function joinHtml() {
-  if (S.players.length >= 4) return '<div class="card">Soba je puna (4 igrača).</div>';
+  if (S.players.length >= J.maxOf(S)) return `<div class="card"><div class="h">Soba je puna</div><p class="lead">Sve mesta (${J.maxOf(S)}) su zauzeta. Zamoli domaćina da poveća broj igrača.</p></div>${settingsHtml(false)}`;
   const host = S.players[0] ? S.players[0].name : 'Neko';
   return `<section class="card hero">${heroDice()}<div class="body">
-    <div class="eyebrow"><span class="dot"></span><b>Poziv</b> · ${S.nDice} kockica</div>
+    <div class="eyebrow"><span class="dot"></span><b>Poziv</b> · ${summary(S)}</div>
     <h1 class="title">${esc(host)}<br>te zove</h1>
     <p class="lead">Upiši ime i uđi u partiju jamba.</p>
-    <label class="l" for="name">Tvoje ime</label>
-    <div class="field"><input id="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="npr. Pera" value="${esc(me.name)}"></div>
+    ${nameField()}
     <div style="height:20px"></div>
     <button class="btn red wide" data-act="join">Uđi u igru</button>
-  </div></section>${rulesHtml()}`;
+  </div></section>${settingsHtml(false)}${rulesHtml()}`;
+}
+
+function settingsHtml(edit) {
+  const cols = J.colsOf(S), max = J.maxOf(S), n = S.players.length;
+  const chip = (act, v, on, dis) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${on}"${dis || !edit ? ' disabled' : ''}>${v}</button>`;
+  const opts = J.ALL.map(c => {
+    const on = cols.includes(c), base = J.BASE.includes(c);
+    return `<li><button class="opt${base ? ' base' : ''}" data-act="col" data-c="${c}" aria-pressed="${on}"${base || !edit ? ' disabled' : ''}><span class="sym">${COLSYM[c]}</span><span><b>${COLNAME[c]}</b><small>${COLDESC[c]}${base ? ' · uvek' : ''}</small></span><span class="sw"></span></button></li>`;
+  }).join('');
+  return `<section class="card${edit ? '' : ' ro'}"><div class="h">Pravila partije<span>${edit ? 'biraš ti' : `bira ${esc(S.players[0] ? S.players[0].name : 'domaćin')}`}</span></div>
+    <div class="set"><div class="l">Broj igrača<span>${n} u sobi</span></div><div class="chips">${[2, 3, 4, 5, 6].map(k => chip('max', k, k === max, k < n)).join('')}</div></div>
+    <div class="set"><div class="l">Kockice<span>${S.nDice === 6 ? 'računa se najboljih 5' : ''}</span></div><div class="chips">${[6, 5].map(k => chip('dice', k, k === S.nDice)).join('')}</div></div>
+    <div class="set"><div class="l">Kolone<span>${cols.length} od 9</span></div>
+      ${edit ? '<div class="presets"><button class="pill" data-act="preset" data-v="base">Samo osnovne 4</button><button class="pill" data-act="preset" data-v="all">Sve 9</button></div>' : ''}
+      <ul class="opts">${opts}</ul></div>
+  </section>`;
 }
 
 function lobbyHtml() {
-  const mi = myIndex(), host = mi === 0;
+  const mi = myIndex(), host = mi === 0, max = J.maxOf(S), n = S.players.length;
   const share = navigator.share
     ? `<div class="row2"><button class="btn" data-act="share">Pošalji</button><button class="btn line" data-act="copy">${copied ? 'Kopirano ✓' : 'Kopiraj'}</button></div>`
     : `<button class="btn wide" data-act="copy">${copied ? 'Kopirano ✓' : 'Kopiraj link'}</button>`;
   const players = S.players.map((p, i) => `<li><span class="av${i === mi ? ' me' : ''}">${esc(p.name[0].toUpperCase())}</span><div><b>${esc(p.name)}</b><small>${i === 0 ? 'domaćin' : 'igrač'}${i === mi ? ' · ti' : ''}</small></div></li>`).join('');
+  const empty = Array.from({ length: Math.max(0, max - n) }, () => '<li><span class="av" style="border-style:dashed"></span><div><small>čeka se igrač…</small></div></li>').join('');
+  const startTxt = n >= max ? 'Počni igru' : n === 1 ? 'Počni sam' : `Počni (${n} od ${max})`;
   return `<section class="card hero">${heroDice()}<div class="body">
-    <div class="eyebrow"><span class="dot"></span><b>Soba</b> · ${S.nDice} kockica</div>
-    <h1 class="title">${host ? 'Pozovi<br>igrača' : 'Spremni<br>ste'}</h1>
+    <div class="eyebrow"><span class="dot"></span><b>Soba</b> · ${summary(S)}</div>
+    <h1 class="title">${host ? 'Pozovi<br>igrače' : 'Spremni<br>ste'}</h1>
     ${host ? `<p class="lead">Pošalji ovaj link — ko ga otvori, ulazi u tvoju partiju.</p><div class="linkbox">${LINK_ICON.replace('<svg', '<svg width="16" height="16"')}<span>${esc(location.href)}</span></div>${share}`
-      : `<p class="lead">${esc(S.players[0].name)} pokreće partiju čim svi uđu.</p>`}
+      : `<p class="lead">${esc(S.players[0].name)} bira pravila i pokreće partiju.</p>`}
   </div></section>
-  <section class="card"><div class="h">Igrači<span>${S.players.length}/4</span></div><ul class="list">${players}</ul>
-    ${host ? `<button class="btn red wide" data-act="start">${S.players.length > 1 ? 'Počni igru' : 'Počni sam'}</button>${S.players.length > 1 ? '' : '<p class="note">Ili sačekaj da neko uđe preko linka.</p>'}`
+  ${settingsHtml(host)}
+  <section class="card"><div class="h">Igrači<span>${n}/${max}</span></div><ul class="list">${players}${empty}</ul>
+    ${host ? `<button class="btn red wide" data-act="start">${startTxt}</button>${n < max ? `<p class="note">Čeka se još ${max - n} — ili počni odmah sa ${n === 1 ? 'samim sobom' : 'ovoliko igrača'}.</p>` : ''}`
       : '<div class="wait" style="justify-content:center"><span class="typing"><i></i><i></i><i></i></span>Čeka se početak</div>'}
-  </section>${rulesHtml()}`;
+  </section>${historyHtml()}${rulesHtml()}`;
 }
 
 function renderGame() {
@@ -445,14 +606,17 @@ function renderGame() {
     screenName = 'game'; screenHtml = '';
     main.innerHTML = `<nav class="tabs" id="tabs"></nav>
       <div class="stage" id="stage"><div class="tray night"><div class="st" id="st"></div><div class="dice" id="dice"></div><div class="empty" id="empty"></div></div></div>
-      <div id="win"></div><div class="sheets" id="sheets"></div>${rulesHtml()}`;
+      <div id="win"></div><div class="sheets" id="sheets"></div><div id="hist"></div>${rulesHtml()}`;
   }
   const mi = myIndex(), mine = myTurn(), cur = S.players[S.turn] || S.players[0], busy = rolling();
   if (view == null || !S.players[view]) view = mi >= 0 ? mi : S.turn;
+  const f = J.forced(S);
   if (mine && S.ann != null) sel = { c: 'n', r: S.ann };
+  if (mine && f != null) sel = { c: 'dj', r: f };
   if (sel && !(mine && J.canWrite(S, sel.c, sel.r))) sel = null;
   const totals = S.players.map(p => J.total(p.sheet));
   const play = S.phase === 'play';
+  const prevName = S.last ? S.players[S.last.p].name : '';
 
   $('#tabs').innerHTML = S.players.length > 1 ? S.players.map((p, i) => `<button class="tab${i === view ? ' on' : ''}" data-act="view" data-i="${i}">${play && i === S.turn ? '<span class="dot"></span>' : ''}${esc(p.name)}${i === mi ? ' (ti)' : ''}<span class="badge">${totals[i]}</span></button>`).join('') : '';
   $('#tabs').hidden = S.players.length < 2;
@@ -460,7 +624,8 @@ function renderGame() {
   // tacna sa kockicama
   $('#stage').hidden = !play;
   if (play) {
-    $('#st').innerHTML = `<span class="dot"></span><b>${mine ? 'Ti' : esc(cur.name)}</b><span>${S.rolls ? `· bacanje ${S.rolls} od 3` : '· na potezu'}</span>${S.ann != null ? `<span class="ann">${esc(rowName(S.ann))}</span>` : ''}<span class="rolls">${[1, 2, 3].map(k => `<i${k <= S.rolls ? ' class="on"' : ''}></i>`).join('')}</span>`;
+    const tag = S.ann != null ? `<span class="ann">${esc(rowName(S.ann))}</span>` : f != null ? `<span class="ann">Dojava: ${esc(rowName(f))}</span>` : '';
+    $('#st').innerHTML = `<span class="dot"></span><b>${mine ? 'Ti' : esc(cur.name)}</b><span>${S.rolls ? `· bacanje ${S.rolls} od 3` : '· na potezu'}</span>${tag}<span class="rolls">${[1, 2, 3].map(k => `<i${k <= S.rolls ? ' class="on"' : ''}></i>`).join('')}</span>`;
     $('#empty').textContent = S.rolls ? '' : mine ? 'Tvoj red — baci kockice' : `${cur.name} se sprema da baci…`;
     const box = $('#dice');
     if (box.children.length !== S.nDice) box.innerHTML = S.dice.map((_, i) => dieHtml(1, i)).join('');
@@ -480,78 +645,96 @@ function renderGame() {
   }
 
   $('#win').innerHTML = S.phase === 'end' ? winHtml(totals, mi) : '';
-  $('#sheets').innerHTML = S.players.map((p, i) => sheetHtml(p, i, i === mi && mine && !busy, totals[i], i === view, mi)).join('');
+  const nc = J.colsOf(S).length;
+  const sheets = $('#sheets');
+  const scrolls = [...sheets.querySelectorAll('.tw')].map(e => e.scrollLeft);
+  sheets.style.setProperty('--minw', nc > 4 ? `${80 + nc * 42}px` : '320px');
+  sheets.innerHTML = S.players.map((p, i) => sheetHtml(p, i, i === mi && mine && !busy, totals[i], i === view, mi)).join('');
+  sheets.querySelectorAll('.tw').forEach((e, i) => { e.scrollLeft = scrolls[i] || 0; });
+  const hist = S.phase === 'end' ? historyHtml() : '';
+  if ($('#hist').dataset.h !== hist) { $('#hist').innerHTML = hist; $('#hist').dataset.h = hist; }
 
-  // donja traka
+  // donja traka; dole desno uvek dugme za prekid
   if (!play) return setBar('');
+  const stop = mi >= 0 ? `<button class="btn line stop" data-act="ask-abort" aria-label="Prekini partiju">${STOP_ICON}Prekini</button>` : '';
   if (!mine) {
-    const last = S.last ? `${S.players[S.last.p].name} je upisao/la ${S.last.pts} · ${rowName(S.last.row)} · ${COLNAME[S.last.col]}` : 'Čekaš svoj red.';
-    return setBar(`<div class="wait"><span class="typing"><i></i><i></i><i></i></span><div>Na potezu: ${esc(cur.name)}<small>${esc(S.rolls ? `baca ${S.rolls}/3` : last)}</small></div></div>`);
+    const last = S.last ? `${prevName} je upisao/la ${S.last.pts} · ${rowName(S.last.row)} · ${COLNAME[S.last.col]}` : 'Čekaš svoj red.';
+    return setBar(`<div class="waitrow"><div class="wait"><span class="typing"><i></i><i></i><i></i></span><div>Na potezu: ${esc(cur.name)}<small>${esc(S.rolls ? `baca ${S.rolls}/3` : last)}</small></div></div>${stop}</div>`);
   }
   const hint = busy ? 'Kockice se kotrljaju…'
-    : S.rolls === 0 ? (S.last && S.last.p !== mi ? `${S.players[S.last.p].name}: ${S.last.pts} · ${rowName(S.last.row)} · ${COLNAME[S.last.col]}. Tvoj red!` : 'Tvoj red — baci kockice.')
+    : f != null ? `Dojava: ${prevName} je najavio/la ${rowName(f)} — igraš to i upisuješ u kolonu Dojava.`
+    : S.rolls === 0 ? (S.last && S.last.p !== mi ? `${prevName}: ${S.last.pts} · ${rowName(S.last.row)} · ${COLNAME[S.last.col]}. Tvoj red!` : 'Tvoj red — baci kockice.')
     : S.ann != null ? `Najavljeno: ${rowName(S.ann)}. ${S.rolls < 3 ? 'Bacaj dalje ili upiši.' : 'Upiši.'}`
-    : S.rolls === 1 && !J.canRoll(S) ? 'Ostala je samo najava — izaberi polje u koloni N.'
+    : S.rolls === 1 && !J.canRoll(S) ? 'Nemaš gde posle drugog bacanja — upiši sad (ili najavi u koloni N).'
     : S.rolls < 3 ? 'Tapni kockice koje čuvaš i baci ponovo — ili izaberi polje.'
     : 'Izaberi polje za upis.';
+  const annBtn = sel && sel.c === 'n' && J.canAnnounce(S, sel.r) && !busy;
   let acts = '';
-  if (S.rolls < 3) acts += `<button class="btn" data-act="roll"${J.canRoll(S) && !busy ? '' : ' disabled'}>${S.rolls === 0 ? 'Baci kockice' : `Baci ponovo <span class="n">${3 - S.rolls}</span>`}</button>`;
-  if (sel && sel.c === 'n' && J.canAnnounce(S, sel.r) && !busy) acts += '<button class="btn line" data-act="announce">Najavi</button>';
+  if (S.rolls < 3) acts += `<button class="btn" data-act="roll"${J.canRoll(S) && !busy ? '' : ' disabled'}>${S.rolls === 0 ? 'Baci kockice' : `${annBtn ? 'Baci' : 'Baci ponovo'} <span class="n">${3 - S.rolls}</span>`}</button>`;
+  if (annBtn) acts += '<button class="btn line" data-act="announce">Najavi</button>';
   if (S.rolls > 0) acts += sel && !busy
     ? `<button class="btn red two" data-act="write">Upiši ${J.score(sel.r, S.dice, S.rolls)}<small>${esc(rowName(sel.r))} · ${COLNAME[sel.c]}</small></button>`
     : '<button class="btn red" disabled>Izaberi polje</button>';
-  setBar(`<div class="hint" aria-live="polite">${esc(hint)}</div><div class="acts">${acts}</div>`);
+  setBar(`<div class="hint" aria-live="polite">${esc(hint)}</div><div class="acts">${acts}${stop}</div>`);
 }
 
 function winHtml(totals, mi) {
   const order = S.players.map((_, i) => i).sort((a, b) => totals[b] - totals[a]);
   const tie = order.length > 1 && totals[order[0]] === totals[order[1]];
   const w = order[0];
-  const title = tie ? 'Nerešeno!' : w === mi ? 'Pobeda! 🎉' : `${esc(S.players[w].name)} pobeđuje`;
+  const title = S.aborted ? 'Prekinuto' : tie ? 'Nerešeno!' : w === mi ? 'Pobeda! 🎉' : `${esc(S.players[w].name)} pobeđuje`;
+  const sub = S.aborted ? 'Stanje u trenutku prekida — sačuvano u istoriji' : `${totals[w]} poena`;
   return `<section class="card night win">
-    <div class="eyebrow"><span class="dot"></span>Kraj partije</div>
+    <div class="eyebrow"><span class="dot"></span>${S.aborted ? 'Partija prekinuta' : 'Kraj partije'}</div>
     <div class="wname">${title}</div>
-    <div class="wsub">${totals[w]} poena</div>
+    <div class="wsub">${sub}</div>
     ${order.length > 1 ? `<ol class="wrank">${order.map(i => `<li>${esc(S.players[i].name)}${i === mi ? ' (ti)' : ''}<b>${totals[i]}</b></li>`).join('')}</ol>` : ''}
-    ${mi >= 0 ? '<button class="btn red wide" data-act="rematch">Nova partija</button>' : ''}
+    ${mi >= 0 ? '<div class="row2"><button class="btn red" data-act="rematch">Nova partija</button><button class="btn ghostw" data-act="lobby">Promeni pravila</button></div>' : ''}
   </section>`;
 }
 
 function sheetHtml(p, pi, active, total, on, mi) {
-  const sm = Object.fromEntries(J.COLS.map(c => [c, J.sums(p.sheet[c])]));
+  const cols = J.colsOf(S).filter(c => p.sheet[c]);
+  const sm = Object.fromEntries(cols.map(c => [c, J.sums(p.sheet[c])]));
   const turnHere = S.phase === 'play' && pi === S.turn;
+  const f = turnHere ? J.forced(S) : null;
   const cell = (c, r) => {
     const v = p.sheet[c][r];
     const last = S.last && S.last.p === pi && S.last.col === c && S.last.row === r;
     if (v != null) return `<td class="f${v === 0 ? ' z' : ''}${last ? ' last' : ''}">${+v}</td>`;
-    const ann = turnHere && c === 'n' && S.ann === r;
+    const ann = turnHere && ((c === 'n' && S.ann === r) || (c === 'dj' && f === r));
     if (active && J.canWrite(S, c, r)) {
       const pts = J.score(r, S.dice, S.rolls), picked = sel && sel.c === c && sel.r === r;
       return `<td><button class="o${picked ? ' on' : ''}${ann ? ' ann' : ''}" data-act="sel" data-c="${c}" data-r="${r}" aria-label="${rowName(r)}, ${COLNAME[c]}: ${pts}">${pts}</button></td>`;
     }
     return ann ? '<td class="annc" title="Najavljeno">★</td>' : '<td></td>';
   };
-  const rows = (a, b) => { let h = ''; for (let r = a; r <= b; r++) h += `<tr><th scope="row">${J.ROWS[r]}</th>${J.COLS.map(c => cell(c, r)).join('')}</tr>`; return h; };
-  const sumRow = (label, title, f) => `<tr class="sum"><th scope="row" title="${title}">${label}</th>${J.COLS.map(c => `<td>${f(sm[c])}</td>`).join('')}</tr>`;
+  const rows = (a, b) => { let h = ''; for (let r = a; r <= b; r++) h += `<tr><th scope="row">${J.ROWS[r]}</th>${cols.map(c => cell(c, r)).join('')}</tr>`; return h; };
+  const sumRow = (label, title, fn) => `<tr class="sum"><th scope="row" title="${title}">${label}</th>${cols.map(c => `<td>${fn(sm[c])}</td>`).join('')}</tr>`;
+  const wide = cols.length > 4;
   return `<div class="sheet${on ? ' on' : ''}">
     <div class="cap">${turnHere ? '<span class="dot"></span>' : ''}${esc(p.name)}${pi === mi ? '<span class="you">ti</span>' : ''}<span class="tot">${total}</span></div>
-    <table><colgroup><col class="c0"><col><col><col><col></colgroup>
-    <thead><tr><th></th>${J.COLS.map(c => `<th scope="col" title="${COLNAME[c]}">${COLSYM[c]}<small>${COLSHORT[c]}</small></th>`).join('')}</tr></thead>
+    <div class="tw"><table${wide ? ` style="min-width:${74 + cols.length * 42}px"` : ''}><colgroup><col${wide ? ' style="width:74px"' : ' class="c0"'}>${cols.map(() => '<col>').join('')}</colgroup>
+    <thead><tr><th></th>${cols.map(c => `<th scope="col" title="${COLNAME[c]}">${COLSYM[c]}<small>${COLSHORT[c]}</small></th>`).join('')}</tr></thead>
     <tbody>${rows(0, 5)}${sumRow('Zbir', '60 ili više donosi +30', x => x.s1 + (x.bonus ? '<sup>+30</sup>' : ''))}
     ${rows(6, 7)}${sumRow('Razlika', '(Max − Min) × broj jedinica', x => x.s2)}
     ${rows(8, 12)}${sumRow('Zbir', 'Kenta + Triling + Ful + Poker + Jamb', x => x.s3)}
-    <tr class="tot"><th scope="row">Ukupno</th><td colspan="4">${total}</td></tr></tbody>
-  </table></div>`;
+    <tr class="tot"><th scope="row">Ukupno</th><td colspan="${cols.length}">${total}</td></tr></tbody>
+  </table></div></div>`;
 }
 
 function rulesHtml() {
   return `<details class="card rules"><summary class="h">Pravila<span>prikaži</span></summary><ul>
     <li>U potezu imaš do 3 bacanja. Posle bacanja tapni kockice koje čuvaš (pocrvene), ostale bacaš ponovo. Potez se završava upisom u jedno polje.</li>
     <li>Sa 6 kockica računa se najboljih 5.</li>
-    <li><b>↓ Nadole</b> se popunjava redom odozgo, <b>↑ Nagore</b> redom odozdo, <b>↕ Slobodna</b> bilo kojim redom.</li>
-    <li><b>N Najava</b>: posle prvog bacanja izabereš polje u koloni N i tapneš „Najavi" — onda moraš da upišeš baš njega. Možeš i da upišeš odmah posle prvog bacanja.</li>
+    <li><b>Nadole</b> se popunjava redom odozgo, <b>Nagore</b> redom odozdo, <b>Slobodna</b> bilo kojim redom.</li>
+    <li><b>Najava (N)</b>: posle prvog bacanja izabereš polje u koloni N i tapneš „Najavi” — onda moraš da upišeš baš njega. Možeš i da upišeš odmah posle prvog bacanja.</li>
+    <li><b>Ručna (R)</b>: upisuje se samo iz prvog bacanja.</li>
+    <li><b>Dojava (D)</b>: kad prethodni igrač nešto najavi, ti u sledećem potezu moraš da igraš to isto i upišeš ga u kolonu D (ako je to polje već popunjeno, igraš slobodno). Polja koja ostanu prazna popunjavaju se na kraju, kad ostane samo dojava.</li>
+    <li><b>Od sredine</b>: od Max ka jedinicama i od Min ka jambu. <b>Do sredine</b>: od jedinica ka Max i od jamba ka Min.</li>
+    <li><b>Obavezna (O)</b>: igra se kad su sve ostale kolone popunjene, redom od 1 do jamba.</li>
     <li>1–6: zbir kockica tog broja. Ako je zbir tih šest polja 60 ili više, dobijaš +30.</li>
-    <li>Max i Min: zbir kockica. Računa se (Max − Min) × broj upisanih jedinica.</li>
+    <li>Max i Min: zbir kockica. Računa se (Max − Min) × broj upisanih jedinica; ako je Min veći od Max, razlika je 0.</li>
     <li>Kenta (1–5 ili 2–6): 66 iz prvog, 56 iz drugog, 46 iz trećeg bacanja.</li>
     <li>Triling: tri iste + 20 · Ful: tri + dve iste + 30 · Poker: četiri iste + 40 · Jamb: pet istih + 50.</li>
     <li>Ako nemaš kombinaciju, upisuješ 0. Kad se svi listići popune, pobeđuje ko ima više poena.</li>
@@ -566,7 +749,7 @@ function readName() {
 }
 
 function copyLink() {
-  const done = () => { copied = true; render(); setTimeout(() => { copied = false; render(); }, 1800); };
+  const done = () => { copied = true; screenHtml = ''; render(); setTimeout(() => { copied = false; screenHtml = ''; render(); }, 1800); };
   const fallback = () => {
     const ta = document.createElement('textarea');
     ta.value = location.href; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
@@ -578,29 +761,39 @@ function copyLink() {
   else fallback();
 }
 const shareLink = () => navigator.share({ title: 'Jamb', text: `${me.name || 'Neko'} te zove na partiju jamba 🎲`, url: location.href }).catch(() => {});
+const isHost = () => myIndex() === 0 && S && S.phase === 'lobby';
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
   const a = b.dataset.act;
-  if (a === 'nd') { nd = +b.dataset.v; document.querySelectorAll('[data-act=nd]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
-  else if (a === 'create') {
+  if (a === 'create') {
     readName();
     if (!room) { room = rid(8); history.replaceState(null, '', '#' + room); connect(); }
-    const t = J.newGame(nd);
+    const t = J.newGame(6, [], 2);
     J.join(t, me.id, me.name);
     t.v = 1; t.n = Math.random();
     setState(t);
     clients.forEach(pub);
   } else if (a === 'join') { readName(); wantJoin = true; act(s => J.join(s, me.id, me.name)); }
+  else if (a === 'max') { if (isHost()) act(s => J.setup(s, { max: +b.dataset.v })); }
+  else if (a === 'dice') { if (isHost()) act(s => J.setup(s, { nDice: +b.dataset.v })); }
+  else if (a === 'col') {
+    if (isHost()) act(s => { const c = b.dataset.c, cols = J.colsOf(s); return J.setup(s, { cols: cols.includes(c) ? cols.filter(x => x !== c) : [...cols, c] }); });
+  } else if (a === 'preset') { if (isHost()) act(s => J.setup(s, { cols: b.dataset.v === 'all' ? J.ALL : J.BASE })); }
   else if (a === 'start') act(J.start);
   else if (a === 'rematch') act(J.rematch);
+  else if (a === 'lobby') act(J.toLobby);
   else if (a === 'roll') { sel = null; move(s => J.roll(s, d6)); }
   else if (a === 'hold') move(s => J.hold(s, +b.dataset.i));
-  else if (a === 'sel') { const c = b.dataset.c, r = +b.dataset.r; sel = sel && sel.c === c && sel.r === r && S.ann == null ? null : { c, r }; render(); }
+  else if (a === 'sel') { const c = b.dataset.c, r = +b.dataset.r; sel = sel && sel.c === c && sel.r === r && S.ann == null && J.forced(S) == null ? null : { c, r }; render(); }
   else if (a === 'write') { if (sel) move(s => J.write(s, sel.c, sel.r)); }
   else if (a === 'announce') { if (sel) move(s => J.announce(s, sel.r)); }
   else if (a === 'view') { view = +b.dataset.i; render(); }
+  else if (a === 'ask-abort') { if (dlg.showModal) dlg.showModal(); else if (confirm('Prekinuti partiju za sve igrače?')) act(J.abort); }
+  else if (a === 'dlg-no') dlg.close();
+  else if (a === 'abort') { dlg.close(); if (myIndex() >= 0) act(J.abort); }
+  else if (a === 'hist-all') { histAll = !histAll; screenHtml = ''; $('#hist') && ($('#hist').dataset.h = ''); render(); }
   else if (a === 'share') shareLink();
   else if (a === 'copy') copyLink();
   else if (a === 'invite') navigator.share ? shareLink() : copyLink();
