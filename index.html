@@ -270,17 +270,13 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
 .ihead b{color:#fff;font-weight:700}
 .iskip{position:absolute!important;top:max(14px,env(safe-area-inset-top));right:54px;border:0;background:none;color:#9a9aa0;font-weight:600;font-size:13px;padding:8px 6px;animation:ifade .8s .4s both}
 .iskip:hover{color:#fff}
-.istage{width:100%;max-width:640px;height:clamp(170px,30vh,300px);flex:none;--s:clamp(50px,13.5vw,74px);cursor:pointer;-webkit-user-select:none;user-select:none}
+.istage{width:100%;max-width:640px;height:clamp(150px,26vh,260px);flex:none;--s:clamp(50px,13.5vw,74px);cursor:pointer;-webkit-user-select:none;user-select:none}
 .istage .die{position:absolute;left:calc(50% - var(--s) / 2);top:calc(50% - var(--s) / 2);transition:none;will-change:transform}
 .istage .sh{opacity:.9;background:#000;filter:blur(7px)}
-.ichip{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:8px;background:#1c1c1fcc;border:1px solid #ffffff2e;font-size:13px;font-weight:700;color:#e9e9ec;letter-spacing:.2px;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
-.ichip i{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
-.ichip.on{opacity:1;transform:none}
 .ititle{margin:0;font-weight:900;font-size:clamp(104px,29vw,230px);line-height:.84;letter-spacing:-.03em;display:flex;padding-right:.06em}
-.ititle span{display:inline-block;opacity:0;transform:translateY(38%) rotate(6deg);transition:opacity .5s,transform .7s cubic-bezier(.2,.9,.25,1.15)}
+.ititle span{display:inline-block;opacity:0;transform:translateY(-45%) scale(1.7);transition:opacity .2s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.ititle span.on{opacity:1;transform:none}
 .ititle .rd{color:var(--red)}
-.ititle.on span{opacity:1;transform:none}
-.ititle.on span:nth-child(2){transition-delay:.06s}.ititle.on span:nth-child(3){transition-delay:.12s}.ititle.on span:nth-child(4){transition-delay:.18s}.ititle.on span:nth-child(5){transition-delay:.3s}
 .isub,.ibtn,.ifoot{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
 .isub{margin:4px 0 6px;color:#b9b9bf;font-size:16px;text-align:center;max-width:34ch;transition-delay:.35s}
 .ibtn{min-width:min(100%,300px);height:58px;font-size:17px;border-radius:16px;box-shadow:0 10px 30px #e5251d55;transition-delay:.5s}
@@ -289,7 +285,7 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
 .intro.ready .isub,.intro.ready .ibtn,.intro.ready .ifoot{opacity:1;transform:none}
 @keyframes ifade{from{opacity:0}}
 @media(min-width:820px){.istage{--s:76px}}
-@media(prefers-reduced-motion:reduce){.ibr,.ihead,.iskip{animation:none}.ititle span,.ichip,.isub,.ibtn,.ifoot,.intro{transition:none}}
+@media(prefers-reduced-motion:reduce){.ibr,.ihead,.iskip{animation:none}.ititle span,.isub,.ibtn,.ifoot,.intro{transition:none}}
 /* nula: HA HA JOJ SARAJ */
 .haha{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle at 50% 45%,#0b0b0c55,#0b0b0c00 70%);animation:hbg 2.4s ease both}
 .haha .bx{position:relative;text-align:center;background:#0b0b0c;color:#fff;border-radius:28px;padding:22px 30px 20px;box-shadow:0 24px 60px #0007;animation:hbox 2.4s cubic-bezier(.2,.9,.3,1.2) both}
@@ -315,7 +311,6 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
   <div class="ihead"><span class="dot"></span><b>Jamb</b><span>·</span><span id="idate"></span></div>
   <button class="iskip" id="iskip" type="button">Preskoči</button>
   <div class="istage" id="istage" aria-hidden="true"></div>
-  <div class="ichip" id="ichip"></div>
   <h1 class="ititle" id="ititle" aria-label="Jamb"><span>J</span><span>A</span><span>M</span><span>B</span><span class="rd">.</span></h1>
   <p class="isub" id="isub">Kockice, listić i društvo — preko jednog linka.</p>
   <button class="btn red ibtn" id="igo" type="button">Započni igru</button>
@@ -332,7 +327,7 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
   <div class="row2"><button class="btn line" data-act="dlg-no">Nastavi igru</button><button class="btn red" data-act="abort">Prekini</button></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
-<script src="jamb.js?v=7"></script>
+<script src="jamb.js?v=8"></script>
 <script>
 'use strict';
 const J = window.Jamb;
@@ -888,7 +883,7 @@ document.addEventListener('click', e => {
   else if (a === 'dlg-no') dlg.close();
   else if (a === 'abort') { dlg.close(); if (myIndex() >= 0) act(J.abort); }
   else if (a === 'hist-all') { histAll = !histAll; screenHtml = ''; $('#hist') && ($('#hist').dataset.h = ''); render(); }
-  else if (a === 'home') { e.preventDefault(); if (room) location.assign(location.pathname); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else if (a === 'home') { e.preventDefault(); try { sessionStorage.removeItem('jamb-intro'); } catch {} location.assign(location.pathname); }
   else if (a === 'share') shareLink();
   else if (a === 'copy') copyLink();
   else if (a === 'invite') navigator.share ? shareLink() : copyLink();
@@ -899,7 +894,8 @@ document.addEventListener('keydown', e => {
 window.addEventListener('hashchange', () => location.reload());
 
 // ---------- uvodna špica ----------
-// Mreža tačaka (kao Klarin mozak), pet kockica koje kruže, pa padnu kao jamb šestica i otkriju naslov.
+// Jedna kockica padne, rasprsne se u pet koje kruže sa tragom, izbace se uvis
+// i padaju jedna po jedna — svaka otkrije svoje slovo naslova J A M B .
 function intro() {
   const el = $('#intro');
   let seen = false;
@@ -910,11 +906,13 @@ function intro() {
   $('#idate').textContent = today;
   if (room) $('#isub').textContent = 'Pozvan si u partiju — uđi i bacaj kockice.';
 
-  // pozadinska mreža
-  const cv = $('#inet'), cx = cv.getContext('2d');
-  let W = 0, H = 0, pts = [], pulses = [], ptr = null, alive = true;
-  const stage = $('#istage');
+  const cv = $('#inet'), cx = cv.getContext('2d'), stage = $('#istage');
+  const letters = [...$('#ititle').children];
+  let W = 0, H = 0, pts = [], pulses = [], ptr = null, alive = true, phase = 'drop', timers = [];
+  const later = (ms, fn) => timers.push(setTimeout(() => alive && fn(), ms));
   const center = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+  // pozadinska mreža tačaka, talasi na svakom udaru
   function size() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     W = el.clientWidth; H = el.clientHeight;
@@ -927,10 +925,10 @@ function intro() {
   window.addEventListener('resize', size);
   el.addEventListener('pointermove', e => { ptr = [e.clientX, e.clientY]; });
   el.addEventListener('pointerleave', () => { ptr = null; });
+  const pulse = (x, y, big) => { const [ccx, ccy] = center(); pulses.push({ t: performance.now(), x: ccx + x, y: ccy + y, big }); };
 
   function drawNet(now) {
     cx.clearRect(0, 0, W, H);
-    const [ccx, ccy] = center();
     for (const p of pts) {
       p.x += p.vx; p.y += p.vy;
       if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
@@ -943,112 +941,176 @@ function intro() {
       const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
       if (d < L) { cx.strokeStyle = `rgba(255,255,255,${(1 - d / L) * 0.16})`; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); }
     }
-    pulses = pulses.filter(t => now - t < 1600);
+    pulses = pulses.filter(q => now - q.t < 1500);
     for (const p of pts) {
       let glow = 0;
-      for (const t of pulses) { const r = (now - t) * 0.55, d = Math.hypot(p.x - ccx, p.y - ccy); glow = Math.max(glow, Math.max(0, 1 - Math.abs(d - r) / 40) * (1 - (now - t) / 1600)); }
+      for (const q of pulses) { const k = (now - q.t) / 1500, r = (now - q.t) * (q.big ? 0.7 : 0.45), d = Math.hypot(p.x - q.x, p.y - q.y); glow = Math.max(glow, Math.max(0, 1 - Math.abs(d - r) / 40) * (1 - k)); }
       cx.fillStyle = p.red ? `rgba(229,37,29,${0.75 + glow * 0.25})` : `rgba(255,255,255,${0.35 + glow * 0.65})`;
-      cx.beginPath(); cx.arc(p.x, p.y, p.red ? 2.2 : 1.3 + glow * 1.6, 0, 7); cx.fill();
+      cx.beginPath(); cx.arc(p.x, p.y, p.red ? 2.2 : 1.3 + glow * 1.8, 0, 7); cx.fill();
     }
-    for (const t of pulses) {
-      const k = (now - t) / 1600;
-      cx.strokeStyle = `rgba(255,255,255,${0.22 * (1 - k)})`; cx.lineWidth = 1.5;
-      cx.beginPath(); cx.arc(ccx, ccy, (now - t) * 0.55, 0, 7); cx.stroke();
+    for (const q of pulses) {
+      const k = (now - q.t) / 1500;
+      cx.strokeStyle = q.big ? `rgba(229,37,29,${0.45 * (1 - k)})` : `rgba(255,255,255,${0.25 * (1 - k)})`;
+      cx.lineWidth = q.big ? 2 : 1.2;
+      cx.beginPath(); cx.arc(q.x, q.y, (now - q.t) * (q.big ? 0.7 : 0.45), 0, 7); cx.stroke();
+    }
+    // svetleći trag kockica dok kruže
+    if (phase === 'orbit') {
+      const [ccx, ccy] = center();
+      dice.forEach((d, i) => {
+        const h = d.trail;
+        for (let k = 1; k < h.length; k++) {
+          cx.strokeStyle = i === 2 ? `rgba(229,37,29,${k / h.length * 0.7})` : `rgba(255,255,255,${k / h.length * 0.35})`;
+          cx.lineWidth = 1 + k / h.length * 5;
+          cx.lineCap = 'round';
+          cx.beginPath(); cx.moveTo(ccx + h[k - 1][0], ccy + h[k - 1][1]); cx.lineTo(ccx + h[k][0], ccy + h[k][1]); cx.stroke();
+        }
+      });
     }
   }
 
   // kockice
   const N = 5;
   stage.innerHTML = Array.from({ length: N }, () => dieHtml(6, null, 'span')).join('');
-  const dice = [...stage.children].map((d, i) => ({
-    el: d, cube: d.querySelector('.cube'),
-    ax: rnd(0, 360), ay: rnd(0, 360), vx: rnd(0.18, 0.32) * (i % 2 ? 1 : -1), vy: rnd(0.2, 0.36),
-  }));
+  const dice = [...stage.children].map((d, i) => ({ el: d, cube: d.querySelector('.cube'), ax: rnd(0, 360), ay: rnd(0, 360), vx: rnd(4, 7) * (i % 2 ? 1 : -1), vy: rnd(4, 8), x: 0, y: 0, s: 1, trail: [] }));
   const sizePx = () => dice[0].el.offsetWidth;
   const rowX = i => (i - (N - 1) / 2) * (sizePx() * 1.16);
-  const setDie = (d, x, y, s, o) => { d.el.style.transform = `translate(${x}px,${y}px) scale(${s})`; d.el.style.opacity = o; d.x = x; d.y = y; d.s = s; };
-  const spinTo = (a, base, dir) => { const t = base + 360 * Math.round((a - base) / 360); return t + dir * 720; };
+  const pos = d => `translate(${d.x}px,${d.y}px) scale(${d.s})`;
+  const setDie = (d, x, y, s, o) => { d.x = x; d.y = y; d.s = s; d.el.style.transform = pos(d); d.el.style.opacity = o; };
+  const turn = d => `rotateX(${d.ax}deg) rotateY(${d.ay}deg)`;
+  const spinTo = (a, base, dir, n) => base + 360 * Math.round((a - base) / 360) + dir * 360 * n;
+  const showLetter = i => { if (letters[i]) letters[i].classList.add('on'); };
+  dice.forEach(d => setDie(d, 0, 0, 0.2, 0));
 
-  let phase = 'orbit', t0 = performance.now();
-  const ORBIT_MS = reduced ? 0 : 2300;
+  // 1) jedna kockica padne odozgo i odskoči
+  function drop() {
+    const d = dice[0], top = -H * 0.65;
+    setDie(d, 0, 0, 1.35, 1);
+    d.el.animate([
+      { transform: `translate(0,${top}px) scale(1.35)`, easing: 'cubic-bezier(.55,0,1,.45)' },
+      { transform: 'translate(0,0) scale(1.45,1.2)', offset: 0.5, easing: 'cubic-bezier(0,.5,.5,1)' },
+      { transform: 'translate(0,-46px) scale(1.35)', offset: 0.74, easing: 'cubic-bezier(.5,0,1,.5)' },
+      { transform: 'translate(0,0) scale(1.4,1.28)', offset: 0.92 },
+      { transform: 'translate(0,0) scale(1.35)' },
+    ], { duration: 900 });
+    const from = turn(d);
+    d.ax += 540; d.ay += 200;
+    d.cube.animate([{ transform: from }, { transform: turn(d) }], { duration: 900, easing: 'cubic-bezier(.2,.6,.3,1)' });
+    d.cube.style.transform = turn(d);
+    later(450, () => pulse(0, 0, true));
+    later(830, () => pulse(0, 0, false));
+    later(950, () => { phase = 'orbit'; t0 = performance.now(); });
+  }
+
+  // 2) rasprsnu se u pet i kruže sve brže, sa tragom
+  let t0 = 0;
+  const ORBIT_MS = 1250;
   function orbit(now) {
     const t = now - t0;
-    const R = Math.min(stage.clientWidth * 0.36, 175), Ry = R * 0.38;
-    const grow = 1 - Math.pow(1 - Math.min(1, t / 750), 3);
-    const base = t * 0.0019 + 0.6;
+    const R = Math.min(stage.clientWidth * 0.38, 190), Ry = R * 0.36;
+    const grow = 1 - Math.pow(1 - Math.min(1, t / 420), 3);
+    const ang = 1.2 + t * 0.0022 + t * t * 0.0000021;
     dice.forEach((d, i) => {
-      const a = base + i * Math.PI * 2 / N, depth = (Math.sin(a) + 1) / 2;
-      setDie(d, Math.cos(a) * R * grow, Math.sin(a) * Ry * grow - 6, (0.62 + 0.5 * depth) * (0.4 + 0.6 * grow), 0.55 + 0.45 * depth);
+      const a = ang + i * Math.PI * 2 / N, depth = (Math.sin(a) + 1) / 2;
+      setDie(d, Math.cos(a) * R * grow, Math.sin(a) * Ry * grow - 4, (0.6 + 0.5 * depth) * (i === 0 ? 1.35 - 0.35 * grow : grow), i === 0 ? 1 : (0.5 + 0.5 * depth) * Math.min(1, grow * 2));
       d.el.style.zIndex = Math.round(depth * 10);
-      d.ax += d.vx * 16; d.ay += d.vy * 16;
-      d.cube.style.transform = `rotateX(${d.ax}deg) rotateY(${d.ay}deg)`;
+      d.ax += d.vx * (1 + t / 600); d.ay += d.vy * (1 + t / 600);
+      d.cube.style.transform = turn(d);
+      d.trail.push([d.x, d.y]); if (d.trail.length > 12) d.trail.shift();
     });
+    if (t >= ORBIT_MS) launch();
   }
 
-  // bacanje u red; values = šta svaka kockica pokaže
-  function land(values, fast) {
-    phase = 'land';
-    let last = 0;
+  // 3) izbace se uvis…
+  function launch() {
+    phase = 'launch';
     dice.forEach((d, i) => {
-      const v = values[i], [bx, by] = ORI[v];
-      const ex = spinTo(d.ax, bx, d.vx > 0 ? 1 : -1), ey = spinTo(d.ay, by, 1);
-      const tx = rowX(i), ty = 0, from = `translate(${d.x}px,${d.y}px) scale(${d.s})`;
-      const dur = fast ? 700 : 950, delay = fast ? i * 40 : i * 80;
-      last = Math.max(last, dur + delay);
-      d.el.style.zIndex = 5;
-      const opt = { duration: dur, delay, fill: 'backwards' };
-      if (!reduced) {
-        d.el.animate([
-          { transform: from, opacity: d.el.style.opacity || 1, easing: 'cubic-bezier(.3,.6,.4,1)' },
-          { transform: `translate(${(d.x + tx) / 2}px,${Math.min(d.y, 0) - (fast ? 70 : 95)}px) scale(1.32)`, opacity: 1, offset: 0.42, easing: 'cubic-bezier(.5,0,.8,.4)' },
-          { transform: `translate(${tx}px,${ty}px) scale(1)`, offset: 0.72, easing: 'ease-out' },
-          { transform: `translate(${tx}px,${ty - 8}px) scale(1.05)`, offset: 0.84, easing: 'ease-in' },
-          { transform: `translate(${tx}px,${ty}px) scale(1)`, opacity: 1 },
-        ], opt);
-        d.cube.animate([{ transform: `rotateX(${d.ax}deg) rotateY(${d.ay}deg)` }, { transform: `rotateX(${ex}deg) rotateY(${ey}deg)` }], { ...opt, easing: 'cubic-bezier(.15,.55,.25,1)' });
-      }
-      d.ax = ex; d.ay = ey;
-      setDie(d, tx, ty, 1, 1);
-      d.cube.style.transform = `rotateX(${ex}deg) rotateY(${ey}deg)`;
+      const from = pos(d);
+      d.el.animate([{ transform: from }, { transform: `translate(${d.x * 1.3}px,${-H * 0.85}px) scale(.7)` }], { duration: 380, delay: i * 40, easing: 'cubic-bezier(.4,0,.9,.6)', fill: 'forwards' });
     });
-    setTimeout(() => { if (!alive) return; phase = 'rest'; pulses.push(performance.now()); showResult(values); }, reduced ? 0 : last - 150);
+    later(380 + N * 40 + 40, rain);
   }
 
-  // natpis ispod: najbolja kombinacija bačenih kockica
-  function showResult(values) {
-    const chip = $('#ichip');
-    const rows = [[12, 'Jamb'], [11, 'Poker'], [8, 'Kenta'], [10, 'Ful'], [9, 'Triling']];
-    const hit = rows.find(([r]) => J.score(r, values, 1) > 0);
-    const name = hit ? hit[1] : 'Max';
-    const pts = hit ? J.score(hit[0], values, 1) : J.score(6, values, 1);
-    const six = name === 'Jamb' && values[0] === 6;
-    chip.innerHTML = `<i></i>${six ? 'Jamb šestica' : name} · ${pts} poena`;
-    chip.classList.add('on');
-    $('#ititle').classList.add('on');
-    el.classList.add('ready');
+  // 4) …i padaju u red, svaka otkrije svoje slovo
+  function rain() {
+    phase = 'rain';
+    const GAP = 150, DUR = 780, HIT = 0.55;
+    dice.forEach((d, i) => {
+      d.el.getAnimations().forEach(a => a.cancel());
+      const tx = rowX(i), from = `translate(${tx + rnd(-30, 30)}px,${-H * 0.75}px) scale(1.25) rotate(${rnd(-30, 30)}deg)`;
+      setDie(d, tx, 0, 1, 1);
+      d.el.style.zIndex = 5;
+      const opt = { duration: DUR, delay: i * GAP, fill: 'backwards' };
+      d.el.animate([
+        { transform: from, easing: 'cubic-bezier(.55,0,1,.45)' },
+        { transform: `translate(${tx}px,0) scale(1.12,.9)`, offset: HIT, easing: 'cubic-bezier(0,.5,.5,1)' },
+        { transform: `translate(${tx}px,-30px) scale(1)`, offset: 0.78, easing: 'cubic-bezier(.5,0,1,.5)' },
+        { transform: `translate(${tx}px,0) scale(1.05,.96)`, offset: 0.93 },
+        { transform: `translate(${tx}px,0) scale(1)` },
+      ], opt);
+      const [bx, by] = ORI[6];
+      const start = turn(d);
+      d.ax = spinTo(d.ax, bx, 1, 2); d.ay = spinTo(d.ay, by, -1, 1);
+      d.cube.animate([{ transform: start }, { transform: turn(d) }], { ...opt, easing: 'cubic-bezier(.15,.55,.25,1)' });
+      d.cube.style.transform = turn(d);
+      later(i * GAP + DUR * HIT, () => { pulse(tx, 0, i === N - 1); showLetter(i); });
+    });
+    const end = (N - 1) * GAP + DUR * HIT;
+    later(end, () => { stage.parentElement.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-5px,3px)' }, { transform: 'translate(4px,-3px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'translate(0,0)' }], { duration: 320 }); });
+    later(end + 380, () => { phase = 'rest'; el.classList.add('ready'); wave(); });
   }
 
-  // tap na kockice: baci ponovo
+  // 5) talas: kockice i slova poskoče zajedno, kockice se okrenu u mestu
+  function wave() {
+    dice.forEach((d, i) => {
+      const o = { duration: 620, delay: i * 85, easing: 'cubic-bezier(.3,.7,.4,1)' };
+      d.el.animate([{ transform: pos(d) }, { transform: `translate(${d.x}px,${d.y - 26}px) scale(1.08)`, offset: 0.4 }, { transform: pos(d) }], o);
+      d.cube.animate([{ transform: turn(d) }, { transform: `rotateX(${d.ax}deg) rotateY(${d.ay + 360}deg)` }], o);
+      if (letters[i]) letters[i].animate([{ transform: 'none' }, { transform: 'translateY(-9%)', offset: 0.4 }, { transform: 'none' }], { ...o, delay: i * 85 + 90 });
+    });
+    later(4200, () => { if (phase === 'rest') wave(); });
+  }
+
+  // tap na kockice: baci ih ponovo
   stage.addEventListener('click', () => {
     if (phase !== 'rest') return;
-    $('#ichip').classList.remove('on');
-    dice.forEach(d => { d.vx = rnd(0.2, 0.35) * (Math.random() < 0.5 ? -1 : 1); });
-    land(Array.from({ length: N }, d6), true);
+    phase = 'throw';
+    let last = 0;
+    dice.forEach((d, i) => {
+      const v = d6(), [bx, by] = ORI[v], dur = 760, delay = i * 45;
+      last = Math.max(last, dur + delay);
+      const start = turn(d), lift = rnd(70, 110);
+      d.el.animate([
+        { transform: pos(d), easing: 'cubic-bezier(.2,.7,.4,1)' },
+        { transform: `translate(${d.x + rnd(-14, 14)}px,${-lift}px) scale(1.25)`, offset: 0.42, easing: 'cubic-bezier(.5,0,.9,.5)' },
+        { transform: `translate(${d.x}px,0) scale(1.08,.92)`, offset: 0.78 },
+        { transform: pos(d) },
+      ], { duration: dur, delay });
+      d.ax = spinTo(d.ax, bx, Math.random() < 0.5 ? 1 : -1, 2); d.ay = spinTo(d.ay, by, 1, 1);
+      d.cube.animate([{ transform: start }, { transform: turn(d) }], { duration: dur, delay, easing: 'cubic-bezier(.15,.55,.25,1)', fill: 'backwards' });
+      d.cube.style.transform = turn(d);
+    });
+    later(last * 0.8, () => pulse(0, 0, false));
+    later(last, () => { phase = 'rest'; });
   });
 
   function frame(now) {
     if (!alive) return;
     drawNet(now);
-    if (phase === 'orbit') { if (now - t0 >= ORBIT_MS) land([6, 6, 6, 6, 6]); else orbit(now); }
+    if (phase === 'orbit') orbit(now);
     requestAnimationFrame(frame);
   }
-  if (reduced) { orbit(t0 + 2000); land([6, 6, 6, 6, 6]); drawNet(t0); } else requestAnimationFrame(frame);
+
+  if (reduced) {
+    dice.forEach((d, i) => { const [bx, by] = ORI[6]; d.ax = bx; d.ay = by; d.cube.style.transform = turn(d); setDie(d, rowX(i), 0, 1, 1); showLetter(i); });
+    phase = 'rest'; el.classList.add('ready'); drawNet(performance.now());
+  } else { drop(); requestAnimationFrame(frame); }
 
   function leave() {
     try { sessionStorage.setItem('jamb-intro', '1'); } catch {}
     el.classList.add('out');
-    if (!reduced) dice.forEach((d, i) => d.el.animate([{ transform: `translate(${d.x}px,${d.y}px) scale(1)` }, { transform: `translate(${d.x * 1.6}px,${-H}px) scale(.6) rotate(${rnd(-90, 90)}deg)` }], { duration: 550, delay: i * 30, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
-    setTimeout(() => { alive = false; el.hidden = true; el.remove(); document.documentElement.style.overflow = ''; window.removeEventListener('resize', size); }, reduced ? 0 : 560);
+    if (!reduced) dice.forEach((d, i) => d.el.animate([{ transform: pos(d) }, { transform: `translate(${d.x * 1.6}px,${-H}px) scale(.6) rotate(${rnd(-90, 90)}deg)` }], { duration: 550, delay: i * 30, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
+    setTimeout(() => { alive = false; timers.forEach(clearTimeout); el.hidden = true; el.remove(); document.documentElement.style.overflow = ''; window.removeEventListener('resize', size); }, reduced ? 0 : 560);
   }
   $('#igo').addEventListener('click', leave);
   $('#iskip').addEventListener('click', leave);
