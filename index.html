@@ -112,7 +112,6 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 .rolls i{width:7px;height:7px;border-radius:50%;background:#ffffff30}
 .rolls i.on{background:var(--red)}
 .dice{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2.2vw,16px);padding:0 10px 6px}
-.empty{position:absolute;inset:30px 0 0;display:grid;place-items:center;color:#8e8e93;font-weight:600;font-size:15px;pointer-events:none;text-align:center;padding:0 20px}
 
 /* kockica: 3D kocka sa 6 strana */
 .die{position:relative;width:var(--s);height:var(--s);border:0;background:none;padding:0;flex:none;transition:transform .18s}
@@ -277,15 +276,13 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
 .ititle span{display:inline-block;opacity:0;transform:translateY(-45%) scale(1.7);transition:opacity .2s,transform .6s cubic-bezier(.3,1.6,.5,1)}
 .ititle span.on{opacity:1;transform:none}
 .ititle .rd{color:var(--red)}
-.isub,.ibtn,.ifoot{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
-.isub{margin:4px 0 6px;color:#b9b9bf;font-size:16px;text-align:center;max-width:34ch;transition-delay:.35s}
-.ibtn{min-width:min(100%,300px);height:58px;font-size:17px;border-radius:16px;box-shadow:0 10px 30px #e5251d55;transition-delay:.5s}
+.ibtn{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.ibtn{min-width:min(100%,300px);height:58px;font-size:17px;border-radius:16px;box-shadow:0 10px 30px #e5251d55;margin-top:18px;transition-delay:.15s}
 .ibtn:active{transform:scale(.97)}
-.ifoot{margin:4px 0 0;font-size:12.5px;color:#77777d;font-weight:500;transition-delay:.65s}
-.intro.ready .isub,.intro.ready .ibtn,.intro.ready .ifoot{opacity:1;transform:none}
+.intro.ready .ibtn{opacity:1;transform:none}
 @keyframes ifade{from{opacity:0}}
 @media(min-width:820px){.istage{--s:76px}}
-@media(prefers-reduced-motion:reduce){.ibr,.ihead,.iskip{animation:none}.ititle span,.isub,.ibtn,.ifoot,.intro{transition:none}}
+@media(prefers-reduced-motion:reduce){.ibr,.ihead,.iskip{animation:none}.ititle span,.ibtn,.intro{transition:none}}
 /* nula: HA HA JOJ SARAJ */
 .haha{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle at 50% 45%,#0b0b0c55,#0b0b0c00 70%);animation:hbg 2.4s ease both}
 .haha .bx{position:relative;text-align:center;background:#0b0b0c;color:#fff;border-radius:28px;padding:22px 30px 20px;box-shadow:0 24px 60px #0007;animation:hbox 2.4s cubic-bezier(.2,.9,.3,1.2) both}
@@ -312,9 +309,7 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
   <button class="iskip" id="iskip" type="button">Preskoči</button>
   <div class="istage" id="istage" aria-hidden="true"></div>
   <h1 class="ititle" id="ititle" aria-label="Jamb"><span>J</span><span>A</span><span>M</span><span>B</span><span class="rd">.</span></h1>
-  <p class="isub" id="isub">Kockice, listić i društvo — preko jednog linka.</p>
   <button class="btn red ibtn" id="igo" type="button">Započni igru</button>
-  <p class="ifoot">2–6 igrača · bez naloga · igra se sa telefona</p>
 </section>
 <div id="app">
   <header class="top" id="top"></header>
@@ -323,11 +318,11 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
 <div class="bar" id="bar" hidden></div>
 <dialog class="dlg" id="dlg">
   <h3>Prekinuti partiju?</h3>
-  <p>Partija se završava za sve igrače i čuva se u istoriji sa trenutnim poenima.</p>
+  <p>Završava se za sve igrače.</p>
   <div class="row2"><button class="btn line" data-act="dlg-no">Nastavi igru</button><button class="btn red" data-act="abort">Prekini</button></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
-<script src="jamb.js?v=8"></script>
+<script src="jamb.js?v=9"></script>
 <script>
 'use strict';
 const J = window.Jamb;
@@ -465,6 +460,7 @@ function setState(t) {
   store.set('jamb-room-' + room, JSON.stringify(S));
   const mi = myIndex();
   if (S.phase !== 'lobby' && (!prev || prev.turn !== S.turn || prev.phase !== S.phase)) { sel = null; if (mi >= 0 && S.turn === mi) view = mi; }
+  if (prev && prev.phase !== S.phase) window.scrollTo(0, 0);
   const rolled = prev && prev.phase === 'play' && S.phase === 'play' && S.rolls > 0 && (prev.turn !== S.turn || prev.rolls < S.rolls);
   const thrown = rolled ? S.dice.map((_, i) => i).filter(i => !S.held[i]) : [];
   if (thrown.length && !reduced) { rollEnd = Date.now() + ROLL_MS; setTimeout(render, ROLL_MS + 30); }
@@ -616,7 +612,6 @@ function headerHtml() {
 const heroDice = () => `<div class="night idle">${[5, 3, 6].map(v => dieHtml(v, null, 'span')).join('')}</div>`;
 const nameField = () => `<label class="l" for="name">Tvoje ime</label>
     <div class="field"><input id="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="npr. Pera" value="${esc(me.name)}"></div>`;
-const summary = s => `${s.players.length}/${J.maxOf(s)} igrača · ${s.nDice} kockica · ${J.colsOf(s).length} kolona`;
 
 // Nedovršena partija iz koje se izašlo preko logoa: ponudi povratak.
 function resumeHtml() {
@@ -632,21 +627,20 @@ function formHtml() {
   return `${resumeHtml()}<section class="card hero">${heroDice()}<div class="body">
     <div class="eyebrow"><span class="dot"></span><b>Jamb</b> · ${today}</div>
     <h1 class="title">Nova<br>partija</h1>
-    <p class="lead">Napravi sobu, izaberi kolone i broj igrača, pošalji link — svako igra sa svog telefona.</p>
+    <div style="height:18px"></div>
     ${nameField()}
     <div style="height:20px"></div>
     <button class="btn red wide" data-act="create">Napravi igru</button>
-    ${room ? '<p class="note">U ovoj sobi još nema igre, pa praviš novu.</p>' : ''}
   </div></section>${historyHtml()}${rulesHtml()}`;
 }
 
 function joinHtml() {
-  if (S.players.length >= J.maxOf(S)) return `<div class="card"><div class="h">Soba je puna</div><p class="lead">Sve mesta (${J.maxOf(S)}) su zauzeta. Zamoli domaćina da poveća broj igrača.</p></div>${settingsHtml(false)}`;
+  if (S.players.length >= J.maxOf(S)) return `<div class="card"><div class="h">Soba je puna</div><p class="lead">Sva mesta su zauzeta.</p></div>${settingsHtml(false)}`;
   const host = S.players[0] ? S.players[0].name : 'Neko';
   return `<section class="card hero">${heroDice()}<div class="body">
-    <div class="eyebrow"><span class="dot"></span><b>Poziv</b> · ${summary(S)}</div>
+    <div class="eyebrow"><span class="dot"></span><b>Poziv</b></div>
     <h1 class="title">${esc(host)}<br>te zove</h1>
-    <p class="lead">Upiši ime i uđi u partiju jamba.</p>
+    <div style="height:18px"></div>
     ${nameField()}
     <div style="height:20px"></div>
     <button class="btn red wide" data-act="join">Uđi u igru</button>
@@ -658,12 +652,12 @@ function settingsHtml(edit) {
   const chip = (act, v, on, dis) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${on}"${dis || !edit ? ' disabled' : ''}>${v}</button>`;
   const opts = J.ALL.map(c => {
     const on = cols.includes(c), base = J.BASE.includes(c);
-    return `<li><button class="opt${base ? ' base' : ''}" data-act="col" data-c="${c}" aria-pressed="${on}"${base || !edit ? ' disabled' : ''}><span class="sym">${COLSYM[c]}</span><span><b>${COLNAME[c]}</b><small>${COLDESC[c]}${base ? ' · uvek' : ''}</small></span><span class="sw"></span></button></li>`;
+    return `<li><button class="opt${base ? ' base' : ''}" data-act="col" data-c="${c}" aria-pressed="${on}"${base || !edit ? ' disabled' : ''}><span class="sym">${COLSYM[c]}</span><span><b>${COLNAME[c]}</b>${base ? '' : `<small>${COLDESC[c]}</small>`}</span><span class="sw"></span></button></li>`;
   }).join('');
-  return `<section class="card${edit ? '' : ' ro'}"><div class="h">Pravila partije<span>${edit ? 'biraš ti' : `bira ${esc(S.players[0] ? S.players[0].name : 'domaćin')}`}</span></div>
-    <div class="set"><div class="l">Broj igrača<span>${n} u sobi</span></div><div class="chips">${[2, 3, 4, 5, 6].map(k => chip('max', k, k === max, k < n)).join('')}</div></div>
-    <div class="set"><div class="l">Kockice<span>${S.nDice === 6 ? 'računa se najboljih 5' : ''}</span></div><div class="chips">${[6, 5].map(k => chip('dice', k, k === S.nDice)).join('')}</div></div>
-    <div class="set"><div class="l">Kolone<span>${cols.length} od 9</span></div>
+  return `<section class="card${edit ? '' : ' ro'}"><div class="h">Pravila partije${edit ? '' : `<span>bira ${esc(S.players[0] ? S.players[0].name : 'domaćin')}</span>`}</div>
+    <div class="set"><div class="l">Broj igrača</div><div class="chips">${[2, 3, 4, 5, 6].map(k => chip('max', k, k === max, k < n)).join('')}</div></div>
+    <div class="set"><div class="l">Kockice</div><div class="chips">${[6, 5].map(k => chip('dice', k, k === S.nDice)).join('')}</div></div>
+    <div class="set"><div class="l">Kolone</div>
       ${edit ? '<div class="presets"><button class="pill" data-act="preset" data-v="base">Samo osnovne 4</button><button class="pill" data-act="preset" data-v="all">Sve 9</button></div>' : ''}
       <ul class="opts">${opts}</ul></div>
   </section>`;
@@ -674,18 +668,18 @@ function lobbyHtml() {
   const share = navigator.share
     ? `<div class="row2"><button class="btn" data-act="share">Pošalji</button><button class="btn line" data-act="copy">${copied ? 'Kopirano ✓' : 'Kopiraj'}</button></div>`
     : `<button class="btn wide" data-act="copy">${copied ? 'Kopirano ✓' : 'Kopiraj link'}</button>`;
-  const players = S.players.map((p, i) => `<li><span class="av${i === mi ? ' me' : ''}">${esc(p.name[0].toUpperCase())}</span><div><b>${esc(p.name)}</b><small>${i === 0 ? 'domaćin' : 'igrač'}${i === mi ? ' · ti' : ''}</small></div></li>`).join('');
-  const empty = Array.from({ length: Math.max(0, max - n) }, () => '<li><span class="av" style="border-style:dashed"></span><div><small>čeka se igrač…</small></div></li>').join('');
+  const players = S.players.map((p, i) => `<li><span class="av${i === mi ? ' me' : ''}">${esc(p.name[0].toUpperCase())}</span><div><b>${esc(p.name)}</b>${i === 0 || i === mi ? `<small>${[i === 0 ? 'domaćin' : '', i === mi ? 'ti' : ''].filter(Boolean).join(' · ')}</small>` : ''}</div></li>`).join('');
+  const empty = Array.from({ length: Math.max(0, max - n) }, () => '<li><span class="av" style="border-style:dashed"></span><div><small>slobodno</small></div></li>').join('');
   const startTxt = n >= max ? 'Počni igru' : n === 1 ? 'Počni sam' : `Počni (${n} od ${max})`;
   return `<section class="card hero">${heroDice()}<div class="body">
-    <div class="eyebrow"><span class="dot"></span><b>Soba</b> · ${summary(S)}</div>
+    <div class="eyebrow"><span class="dot"></span><b>Soba</b></div>
     <h1 class="title">${host ? 'Pozovi<br>igrače' : 'Spremni<br>ste'}</h1>
-    ${host ? `<p class="lead">Pošalji ovaj link — ko ga otvori, ulazi u tvoju partiju.</p><div class="linkbox">${LINK_ICON.replace('<svg', '<svg width="16" height="16"')}<span>${esc(location.href)}</span></div>${share}`
-      : `<p class="lead">${esc(S.players[0].name)} bira pravila i pokreće partiju.</p>`}
+    ${host ? `<div class="linkbox">${LINK_ICON.replace('<svg', '<svg width="16" height="16"')}<span>${esc(location.href)}</span></div>${share}`
+      : ''}
   </div></section>
   ${settingsHtml(host)}
   <section class="card"><div class="h">Igrači<span>${n}/${max}</span></div><ul class="list">${players}${empty}</ul>
-    ${host ? `<button class="btn red wide" data-act="start">${startTxt}</button>${n < max ? `<p class="note">Čeka se još ${max - n} — ili počni odmah sa ${n === 1 ? 'samim sobom' : 'ovoliko igrača'}.</p>` : ''}`
+    ${host ? `<button class="btn red wide" data-act="start">${startTxt}</button>`
       : '<div class="wait" style="justify-content:center"><span class="typing"><i></i><i></i><i></i></span>Čeka se početak</div>'}
   </section>${historyHtml()}${rulesHtml()}`;
 }
@@ -694,7 +688,7 @@ function renderGame() {
   if (screenName !== 'game') {
     screenName = 'game'; screenHtml = '';
     main.innerHTML = `<nav class="tabs" id="tabs"></nav>
-      <div class="stage" id="stage"><div class="tray night"><div class="st" id="st"></div><div class="dice" id="dice"></div><div class="empty" id="empty"></div></div></div>
+      <div class="stage" id="stage"><div class="tray night"><div class="st" id="st"></div><div class="dice" id="dice"></div></div></div>
       <div id="win"></div><div class="sheets" id="sheets"></div><div id="hist"></div>${rulesHtml()}`;
   }
   const mi = myIndex(), mine = myTurn(), cur = S.players[S.turn] || S.players[0], busy = rolling();
@@ -705,7 +699,6 @@ function renderGame() {
   if (sel && !(mine && J.canWrite(S, sel.c, sel.r))) sel = null;
   const totals = S.players.map(p => J.total(p.sheet));
   const play = S.phase === 'play';
-  const prevName = S.last ? S.players[S.last.p].name : '';
 
   $('#tabs').innerHTML = S.players.length > 1 ? S.players.map((p, i) => `<button class="tab${i === view ? ' on' : ''}" data-act="view" data-i="${i}">${play && i === S.turn ? '<span class="dot"></span>' : ''}${esc(p.name)}${i === mi ? ' (ti)' : ''}<span class="badge">${totals[i]}</span></button>`).join('') : '';
   $('#tabs').hidden = S.players.length < 2;
@@ -715,7 +708,6 @@ function renderGame() {
   if (play) {
     const tag = S.ann != null ? `<span class="ann">${esc(rowName(S.ann))}</span>` : f != null ? `<span class="ann">Dojava: ${esc(rowName(f))}</span>` : '';
     $('#st').innerHTML = `<span class="dot"></span><b>${mine ? 'Ti' : esc(cur.name)}</b><span>${S.rolls ? `· bacanje ${S.rolls} od 3` : '· na potezu'}</span>${tag}<span class="rolls">${[1, 2, 3].map(k => `<i${k <= S.rolls ? ' class="on"' : ''}></i>`).join('')}</span>`;
-    $('#empty').textContent = S.rolls ? '' : mine ? 'Tvoj red — baci kockice' : `${cur.name} se sprema da baci…`;
     const box = $('#dice');
     if (box.children.length !== S.nDice) box.innerHTML = S.dice.map((_, i) => dieHtml(1, i)).join('');
     const canHold = mine && S.rolls >= 1 && S.rolls < 3 && !busy;
@@ -747,16 +739,10 @@ function renderGame() {
   if (!play) return setBar('');
   const stop = mi >= 0 ? `<button class="btn line stop" data-act="ask-abort" aria-label="Prekini partiju">${STOP_ICON}Prekini</button>` : '';
   if (!mine) {
-    const last = S.last ? `${prevName} je upisao/la ${S.last.pts} · ${rowName(S.last.row)} · ${COLNAME[S.last.col]}` : 'Čekaš svoj red.';
-    return setBar(`<div class="waitrow"><div class="wait"><span class="typing"><i></i><i></i><i></i></span><div>Na potezu: ${esc(cur.name)}<small>${esc(S.rolls ? `baca ${S.rolls}/3` : last)}</small></div></div>${stop}</div>`);
+    return setBar(`<div class="waitrow"><div class="wait"><span class="typing"><i></i><i></i><i></i></span><div>Na potezu: ${esc(cur.name)}</div></div>${stop}</div>`);
   }
-  const hint = busy ? 'Kockice se kotrljaju…'
-    : f != null ? `Dojava: ${prevName} je najavio/la ${rowName(f)} — igraš to i upisuješ u kolonu Dojava.`
-    : S.rolls === 0 ? (S.last && S.last.p !== mi ? `${prevName}: ${S.last.pts} · ${rowName(S.last.row)} · ${COLNAME[S.last.col]}. Tvoj red!` : 'Tvoj red — baci kockice.')
-    : S.ann != null ? `Najavljeno: ${rowName(S.ann)}. ${S.rolls < 3 ? 'Bacaj dalje ili upiši.' : 'Upiši.'}`
-    : S.rolls === 1 && !J.canRoll(S) ? 'Nemaš gde posle drugog bacanja — upiši sad (ili najavi u koloni N).'
-    : S.rolls < 3 ? 'Tapni kockice koje čuvaš i baci ponovo — ili izaberi polje.'
-    : 'Izaberi polje za upis.';
+  // jedina poruka: kad dalje bacanje nije moguće
+  const hint = !busy && f == null && S.ann == null && S.rolls === 1 && !J.canRoll(S) ? 'Dalje ne može — upiši ili najavi.' : '';
   const annBtn = sel && sel.c === 'n' && J.canAnnounce(S, sel.r) && !busy;
   let acts = '';
   if (S.rolls < 3) acts += `<button class="btn" data-act="roll"${J.canRoll(S) && !busy ? '' : ' disabled'}>${S.rolls === 0 ? 'Baci kockice' : `${annBtn ? 'Baci' : 'Baci ponovo'} <span class="n">${3 - S.rolls}</span>`}</button>`;
@@ -764,7 +750,7 @@ function renderGame() {
   if (S.rolls > 0) acts += sel && !busy
     ? `<button class="btn red two" data-act="write">Upiši ${J.score(sel.r, S.dice, S.rolls)}<small>${esc(rowName(sel.r))} · ${COLNAME[sel.c]}</small></button>`
     : '<button class="btn red" disabled>Izaberi polje</button>';
-  setBar(`<div class="hint" aria-live="polite">${esc(hint)}</div><div class="acts">${acts}${stop}</div>`);
+  setBar(`${hint ? `<div class="hint" aria-live="polite">${esc(hint)}</div>` : ''}<div class="acts">${acts}${stop}</div>`);
 }
 
 function winHtml(totals, mi) {
@@ -772,11 +758,11 @@ function winHtml(totals, mi) {
   const tie = order.length > 1 && totals[order[0]] === totals[order[1]];
   const w = order[0];
   const title = S.aborted ? 'Prekinuto' : tie ? 'Nerešeno!' : w === mi ? 'Pobeda! 🎉' : `${esc(S.players[w].name)} pobeđuje`;
-  const sub = S.aborted ? 'Stanje u trenutku prekida — sačuvano u istoriji' : `${totals[w]} poena`;
+  const sub = S.aborted ? '' : `${totals[w]} poena`;
   return `<section class="card night win">
-    <div class="eyebrow"><span class="dot"></span>${S.aborted ? 'Partija prekinuta' : 'Kraj partije'}</div>
+    <div class="eyebrow"><span class="dot"></span>Kraj partije</div>
     <div class="wname">${title}</div>
-    <div class="wsub">${sub}</div>
+    ${sub ? `<div class="wsub">${sub}</div>` : ''}
     ${order.length > 1 ? `<ol class="wrank">${order.map(i => `<li>${esc(S.players[i].name)}${i === mi ? ' (ti)' : ''}<b>${totals[i]}</b></li>`).join('')}</ol>` : ''}
     ${mi >= 0 ? '<div class="row2"><button class="btn red" data-act="rematch">Nova partija</button><button class="btn ghostw" data-act="lobby">Promeni pravila</button></div>' : ''}
   </section>`;
@@ -904,7 +890,6 @@ function intro() {
   el.hidden = false;
   document.documentElement.style.overflow = 'hidden';
   $('#idate').textContent = today;
-  if (room) $('#isub').textContent = 'Pozvan si u partiju — uđi i bacaj kockice.';
 
   const cv = $('#inet'), cx = cv.getContext('2d'), stage = $('#istage');
   const letters = [...$('#ititle').children];
