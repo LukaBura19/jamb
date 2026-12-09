@@ -2,100 +2,209 @@
 <html lang="sr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jamb</title>
 <meta name="description" content="Jamb za dvoje (ili do četvoro) — otvori link i igraj.">
-<meta property="og:title" content="Jamb — hajde da igramo">
+<meta property="og:title" content="Jamb — hajde na partiju">
 <meta property="og:description" content="Otvori link, upiši ime i bacaj kockice.">
-<meta name="theme-color" content="#f4efe4">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23c8402f'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Ccircle cx='22' cy='10' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='10' cy='22' r='3'/%3E%3Ccircle cx='22' cy='22' r='3'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#f3f3f1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%230b0b0c'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='9.5' cy='9.5' r='2.6'/%3E%3Ccircle cx='22.5' cy='9.5' r='2.6'/%3E%3Ccircle cx='9.5' cy='22.5' r='2.6'/%3E%3Ccircle cx='22.5' cy='22.5' r='2.6'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.9' fill='%23e5251d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4efe4;--paper:#fffdf7;--ink:#1d2a44;--mute:#8d8877;--line:#ddd5c1;--acc:#c8402f;--ok:#2f7d4f;--hold:#f5c951;--die:#fff;--pip:#1d2a44}
-@media(prefers-color-scheme:dark){:root{--bg:#14161b;--paper:#1d2027;--ink:#ebe8df;--mute:#8b8d94;--line:#343842;--acc:#ff7a66;--ok:#6fcf97;--die:#f3f1ea;--pip:#1b1d22}}
+:root{--bg:#f3f3f1;--card:#fff;--ink:#0b0b0c;--ink2:#3c3c40;--mute:#8b8b90;--line:#e7e7e3;--soft:#f6f6f4;--red:#e5251d;--green:#1f9d55;--s:clamp(36px,11.4vw,48px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-#app{max-width:1000px;margin:0 auto;padding:0 12px 48px}
-header{display:flex;align-items:center;gap:10px;padding:12px 0 6px}
-h1{font-size:22px;margin:0;font-weight:800;letter-spacing:.3px}
-h2{font-size:18px;margin:0 0 12px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none}
-.dot.ok{background:var(--ok)}
-.sp{flex:1}
-.mute{color:var(--mute)}
-.center{text-align:center}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:1080px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
+body.hasbar #app{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--ink);color:var(--paper);min-height:46px}
-.btn.acc{background:var(--acc);color:#fff}
-.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
-.btn.sm{padding:6px 12px;min-height:34px;font-size:14px;border-radius:10px}
-.btn:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
-.card label{display:block;font-weight:600;margin:0 0 6px}
-input[type=text]{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.seg{display:flex;gap:8px;margin:0 0 16px}
-.seg label{flex:1;margin:0;border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-weight:600}
-.seg input{position:absolute;opacity:0}
-.seg label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--paper)}
-.plist{list-style:none;padding:0;margin:0 0 16px}
-.plist li{padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}
+button{cursor:pointer;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2.5px solid var(--red);outline-offset:2px}
+.mute{color:var(--mute)}
 
-.turn{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0 10px;border-bottom:1px solid var(--line)}
-.who{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:17px}
-.who small{font-weight:500;color:var(--mute);font-size:13px;margin-left:auto;text-align:right}
-.dice{display:flex;gap:8px;justify-content:center;margin:14px 0 10px}
-.die{--d:min(13.5vw,56px);width:var(--d);height:var(--d);flex:none;border-radius:22%;background:var(--die);border:1.5px solid #0002;box-shadow:0 3px 0 #0003;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--d)*.12);transition:transform .15s,background .15s}
-.die i{border-radius:50%;width:72%;height:72%;place-self:center}
-.die i.p{background:var(--pip)}
-.die.held{transform:translateY(-9px);background:var(--hold)}
+/* zaglavlje */
+.top{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 0 12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.6px}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px}
+.mark i{width:4.5px;height:4.5px;border-radius:50%;place-self:center}
+.mark i.p{background:#fff}
+.mark i.r{background:var(--red)}
+.sp{flex:1}
+.net{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none;display:inline-block}
+.dot.ok{background:var(--green)}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;height:36px;padding:0 14px;font-weight:700;font-size:14px}
+.pill svg{width:14px;height:14px}
+
+/* dugmad */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:0 16px;height:54px;font-weight:800;font-size:16px;background:var(--ink);color:#fff;letter-spacing:-.2px;white-space:nowrap;transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn.red{background:var(--red)}
+.btn.line{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.3;cursor:default;transform:none}
+.btn.two{flex-direction:column;gap:1px;line-height:1.1}
+.btn.two small{font-size:12px;font-weight:600;opacity:.8}
+.btn .n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#ffffff2b;font-size:13px}
+.wide{width:100%}
+
+/* kartice */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:12px}
+.h{display:flex;align-items:baseline;gap:10px;font-size:21px;font-weight:900;letter-spacing:-.5px;margin:0 0 6px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.h span{margin-left:auto;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:0}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);font-weight:500}
+.eyebrow b{color:var(--ink);font-weight:700}
+.title{font-size:clamp(46px,14vw,68px);line-height:.92;font-weight:900;letter-spacing:-.055em;margin:12px 0 10px;overflow-wrap:anywhere}
+.lead{color:var(--ink2);margin:0 0 20px;font-size:16px}
+.l{display:block;font-weight:700;font-size:14px;margin:0 0 8px}
+.field{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:16px;padding:0 14px;background:var(--card)}
+.field input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:18px;font-weight:600;height:54px}
+.field input::placeholder{color:#b5b5b9;font-weight:500}
+.chips{display:flex;gap:8px;margin:0 0 20px}
+.chip{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:12px;height:44px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.note{margin:12px 0 0;font-size:13px;color:var(--mute);text-align:center}
+
+/* crne površine (kao Klarin hero) */
+.night{color:#fff;position:relative;overflow:hidden;background:
+  radial-gradient(130% 100% at 50% 0%,transparent 35%,#0b0b0c 80%),
+  radial-gradient(#ffffff26 1px,transparent 1.4px) 0 0/18px 18px,
+  radial-gradient(130% 100% at 50% 0%,#2a2a2e 0%,#0b0b0c 70%)}
+.hero{padding:0;overflow:hidden}
+.hero .night{height:170px;display:flex;align-items:center;justify-content:center;gap:30px;--s:56px}
+.hero .body{padding:22px 20px 22px}
+.idle .cube{animation:idle 10s linear infinite}
+.idle .die:nth-child(2) .cube{animation-duration:13s;animation-direction:reverse}
+.idle .die:nth-child(3) .cube{animation-duration:16s}
+.idle .die:nth-child(2){transform:translateY(-14px)}
+@keyframes idle{from{transform:rotateX(-25deg) rotateY(0)}to{transform:rotateX(335deg) rotateY(720deg)}}
+
+/* liste */
+.list{list-style:none;margin:0 0 16px;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.list b{font-size:16px;display:block}
+.list small{color:var(--mute);font-size:13px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;flex:none}
+.av.me{background:var(--ink);color:#fff;border-color:var(--ink)}
+.linkbox{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:0 14px;height:50px;font-weight:600;font-size:14px;margin-bottom:10px;color:var(--ink2)}
+.linkbox span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* igra */
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:0 0 4px;overflow-x:auto;scrollbar-width:none}
+.tab{border:0;background:none;padding:10px 0 12px;font-weight:700;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px;border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--ink);border-color:var(--ink)}
+.badge{background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:0 7px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.tab.on .badge{background:var(--ink);border-color:var(--ink);color:#fff}
+.stage{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px}
+.stage[hidden]{display:none}
+.tray{border-radius:22px;height:136px;display:flex;flex-direction:column}
+.st{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:13px 16px 0;font-size:13px;font-weight:600;color:#a9a9ae;white-space:nowrap}
+.st b{color:#fff;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.st .ann{color:#fff;background:var(--red);border-radius:6px;padding:1px 7px;font-weight:700}
+.rolls{margin-left:auto;display:flex;gap:5px}
+.rolls i{width:7px;height:7px;border-radius:50%;background:#ffffff30}
+.rolls i.on{background:var(--red)}
+.dice{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2.2vw,16px);padding:0 10px 6px}
+.empty{position:absolute;inset:30px 0 0;display:grid;place-items:center;color:#8e8e93;font-weight:600;font-size:15px;pointer-events:none;text-align:center;padding:0 20px}
+
+/* kockica: 3D kocka sa 6 strana */
+.die{position:relative;width:var(--s);height:var(--s);border:0;background:none;padding:0;flex:none;transition:transform .18s}
 .die:disabled{cursor:default}
-.die.blank{opacity:.45}
-.shake{animation:shake .45s}
-@keyframes shake{0%{transform:rotate(-25deg) scale(.8)}40%{transform:rotate(18deg) scale(1.08)}70%{transform:rotate(-8deg)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){.shake{animation:none}.die{transition:none}}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.acts .btn{flex:1;white-space:nowrap}
-.hint{font-size:13px;color:var(--mute);margin-top:8px;min-height:18px}
+.die.hide{visibility:hidden}
+.die.held{transform:translateY(-5px)}
+.mv{position:absolute;inset:0;perspective:440px}
+.sh{position:absolute;inset:10%;border-radius:24%;background:#000;filter:blur(5px);opacity:.6;transform:translate(3px,6px)}
+.cube{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:19%;background:linear-gradient(150deg,#fff 0%,#ededeb 100%);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #00000012,inset 0 -3px 5px #0000001c}
+.face i{width:74%;height:74%;border-radius:50%;place-self:center}
+.face i.p{background:#141416;box-shadow:inset 0 1.5px 2px #000a}
+.f1 i.p{background:var(--red);width:92%;height:92%}
+.f1{transform:translateZ(calc(var(--s) / 2))}
+.f6{transform:rotateY(180deg) translateZ(calc(var(--s) / 2))}
+.f3{transform:rotateY(90deg) translateZ(calc(var(--s) / 2))}
+.f4{transform:rotateY(-90deg) translateZ(calc(var(--s) / 2))}
+.f2{transform:rotateX(90deg) translateZ(calc(var(--s) / 2))}
+.f5{transform:rotateX(-90deg) translateZ(calc(var(--s) / 2))}
+.die.held .face{background:linear-gradient(150deg,#ff5a4f 0%,#d41a12 100%)}
+.die.held .face i.p{background:#fff;box-shadow:none}
 
-.tabs{display:flex;gap:6px;margin:12px 0 8px;overflow-x:auto}
-.tab{flex:1;border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:8px 10px;text-align:left;min-width:0}
-.tab b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tab span{font-size:13px;color:var(--mute)}
-.tab.on{background:var(--paper);border-color:var(--ink)}
-.sheets{display:flex;gap:14px;align-items:flex-start;margin-top:8px}
-.sheet{display:none;flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+/* listić */
+.sheets{display:grid;gap:14px;margin-top:4px}
+.sheet{display:none;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
 .sheet.on{display:block}
-@media(min-width:760px){.sheet{display:block}.tabs{display:none}.sheets{margin-top:14px}}
+@media(min-width:820px){
+  :root{--s:60px}
+  .sheets{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .sheet{display:block}
+  .tabs{display:none}
+  .tray{height:170px}
+}
+.cap{display:flex;align-items:center;gap:8px;padding:15px 16px 13px;font-weight:900;font-size:19px;letter-spacing:-.4px}
+.cap .you{font-size:12px;font-weight:700;color:var(--mute);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 6px;letter-spacing:0}
+.cap .tot{margin-left:auto;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
-caption{padding:10px 12px;text-align:left;font-weight:800}
-caption span{float:right;font-weight:700}
-th,td{border-top:1px solid var(--line);border-left:1px solid var(--line);height:38px;padding:0;text-align:center}
-th:first-child{border-left:0;width:27%;text-align:left;padding-left:12px;font-weight:600}
-thead th{font-size:17px;height:34px;color:var(--mute)}
-td.f{font-weight:800}
-td.zero{color:var(--mute);font-weight:500}
-td.last{background:color-mix(in srgb,var(--hold) 40%,transparent)}
-td.ann{box-shadow:inset 0 0 0 2.5px var(--acc);color:var(--acc)}
-.open{display:block;width:100%;height:38px;border:0;background:transparent;color:var(--mute);opacity:.75}
-.open:hover{background:color-mix(in srgb,var(--hold) 25%,transparent)}
-.open.on{background:var(--hold);color:#1d2a44;font-weight:800;opacity:1}
-.open.ann{box-shadow:inset 0 0 0 2.5px var(--acc)}
-tr.sum th,tr.sum td{background:color-mix(in srgb,var(--line) 45%,transparent);font-weight:700;font-size:14px;height:30px}
-tr.sum sup{color:var(--ok);font-size:10px}
-tr.tot th,tr.tot td{font-weight:800;font-size:17px;height:42px}
-.rank{list-style:none;padding:0;margin:0 0 14px;counter-reset:r}
-.rank li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:700;counter-increment:r}
-.rank li::before{content:counter(r) "."}
-.rank li span{margin-left:auto}
-details{margin-top:18px;color:var(--mute);font-size:14px}
-details summary{cursor:pointer;font-weight:600;color:var(--ink)}
-details li{margin:6px 0}
+col.c0{width:27%}
+th,td{height:40px;padding:0;text-align:center;border-top:1px solid var(--line)}
+td{border-left:1px solid var(--line)}
+th[scope=row]{text-align:left;padding-left:16px;font-weight:700;font-size:15px}
+thead th{height:42px;font-size:17px;font-weight:900;line-height:1}
+thead th svg{display:block;margin:0 auto}
+thead th small{display:block;font-size:9.5px;font-weight:700;color:var(--mute);letter-spacing:.4px;text-transform:uppercase;margin-top:3px}
+td.f{font-weight:800;font-size:16px}
+td.z{color:#bdbdc1;font-weight:600}
+td.last{color:var(--red);background:#fdeceb}
+td.annc{box-shadow:inset 0 0 0 2px var(--red);color:var(--red);font-weight:900}
+.o{display:block;width:100%;height:40px;border:0;background:none;color:#a5a5aa;font-weight:600;font-size:15px}
+.o:hover{background:var(--soft)}
+.o.on{background:var(--ink);color:#fff;font-weight:900}
+.o.ann{box-shadow:inset 0 0 0 2px var(--red);color:var(--red);font-weight:800}
+.o.on.ann{background:var(--red);color:#fff;box-shadow:none}
+tr.sum th,tr.sum td{background:var(--soft);height:32px;font-size:13px;font-weight:800;color:var(--ink2)}
+tr.sum sup{color:var(--green);font-size:10px;margin-left:1px}
+tr.tot th,tr.tot td{height:54px;font-size:21px;font-weight:900;border-top:2px solid var(--ink);letter-spacing:-.4px}
+
+/* kraj partije */
+.win{padding:24px 20px 20px;border:0}
+.win .eyebrow{color:#a9a9ae}
+.wname{font-size:clamp(40px,12vw,58px);font-weight:900;letter-spacing:-.05em;line-height:.95;margin:12px 0 6px;overflow-wrap:anywhere}
+.wsub{color:#c9c9cd;font-weight:600;margin-bottom:16px}
+.wrank{list-style:none;margin:0 0 18px;padding:0}
+.wrank li{display:flex;padding:11px 0;border-top:1px solid #ffffff1f;font-weight:700;font-size:16px}
+.wrank li b{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* donja traka */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#ffffffee;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.bar[hidden]{display:none}
+.bar .in{max-width:1080px;margin:0 auto}
+.hint{font-size:13px;color:var(--mute);margin:0 2px 9px;min-height:18px;font-weight:500}
+.acts{display:flex;gap:8px}
+.acts .btn{flex:1;min-width:0}
+.acts .btn.red{flex:1.4}
+.wait{display:flex;align-items:center;gap:12px;height:54px;font-weight:700;font-size:16px}
+.wait small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.typing{display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* pravila */
+.rules summary{list-style:none;cursor:pointer;margin:0}
+.rules summary::-webkit-details-marker{display:none}
+.rules[open] summary span::after{content:" ▴"}
+.rules:not([open]) summary{border-bottom:0;padding-bottom:0}
+.rules ul{margin:14px 0 0;padding-left:18px;color:var(--ink2)}
+.rules li{margin:8px 0}
+@media(prefers-reduced-motion:reduce){.idle .cube,.typing i{animation:none}.die{transition:none}}
 </style>
 </head>
 <body>
-<div id="app"><p class="center mute">Učitavanje…</p></div>
+<div id="app">
+  <header class="top" id="top"></header>
+  <main id="main"><p class="mute" style="text-align:center">Učitavanje…</p></main>
+</div>
+<div class="bar" id="bar" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
 <script src="jamb.js"></script>
 <script>
@@ -104,12 +213,17 @@ const J = window.Jamb;
 // ponytail: javni MQTT releji bez naloga, a stanje drže sami klijenti (piše onaj ko je na potezu).
 // Šifra sobe je jedina zaštita i kockice baca klijent; sopstveni server ako zatreba privatnost ili zaštita od varanja.
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-const COLSYM = { d: '↓', s: '↕', u: '↑', n: 'N' };
+const ARROW = d => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const COLSYM = { d: ARROW('<path d="M8 2v12M3.5 9.5L8 14l4.5-4.5"/>'), s: ARROW('<path d="M8 2v12M4 5.5L8 2l4 3.5M4 10.5L8 14l4-3.5"/>'), u: ARROW('<path d="M8 14V2M3.5 6.5L8 2l4.5 4.5"/>'), n: 'N' };
 const COLNAME = { d: 'Nadole', s: 'Slobodna', u: 'Nagore', n: 'Najava' };
+const COLSHORT = { d: 'dole', s: 'slob.', u: 'gore', n: 'naj.' };
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
-const rowName = r => (r < 6 ? 'red ' : '') + J.ROWS[r];
+// Rotacija kocke koja okreće stranu v ka gledaocu (strane: 1 napred, 6 pozadi, 3 desno, 4 levo, 2 gore, 5 dole).
+const ORI = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
+const ROLL_MS = 1500;
 
-const app = document.getElementById('app');
+const $ = s => document.querySelector(s);
+const main = $('#main'), bar = $('#bar'), topEl = $('#top');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -117,18 +231,26 @@ const store = {
 };
 const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const d6 = () => 1 + crypto.getRandomValues(new Uint32Array(1))[0] % 6;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rowName = r => (r < 6 ? 'red ' : '') + J.ROWS[r];
+const orient = (v, z) => `rotateZ(${z}deg) rotateX(${ORI[v][0]}deg) rotateY(${ORI[v][1]}deg)`;
+const today = (() => {
+  try { const s = new Date().toLocaleDateString('sr-Latn-RS', { weekday: 'long', day: 'numeric', month: 'long' }); return s[0].toUpperCase() + s.slice(1); } catch { return ''; }
+})();
 
 const me = { id: store.get('jamb-id') || rid(10), name: store.get('jamb-name') || '' };
 store.set('jamb-id', me.id);
 let room = location.hash.slice(1).replace(/[^a-z0-9]/gi, '').slice(0, 20);
-let S = null, loaded = false, clients = [], sel = null, view = null, wantJoin = false, shake = false, copied = false;
+let S = null, loaded = false, clients = [], sel = null, view = null, wantJoin = false, copied = false;
+let nd = 6, rollEnd = 0, screenName = '', screenHtml = '';
 
 // ---------- sinhronizacija ----------
 const topic = () => 'jamb-v1/' + room;
 const pub = c => { if (S && c.connected) c.publish(topic(), JSON.stringify(S), { qos: 1, retain: true }); };
 
 function connect() {
-  if (!window.mqtt) { app.innerHTML = '<p class="center">Ne mogu da učitam mrežni deo igre. Proveri internet i osveži stranicu.</p>'; return; }
+  if (!window.mqtt) { main.innerHTML = '<div class="card">Ne mogu da učitam mrežni deo igre. Proveri internet i osveži stranicu.</div>'; return; }
   try { S = JSON.parse(store.get('jamb-room-' + room)); } catch {}
   if (S) loaded = true;
   clients = BROKERS.map(url => {
@@ -164,9 +286,11 @@ function setState(t) {
   store.set('jamb-room-' + room, JSON.stringify(S));
   const mi = myIndex();
   if (S.phase !== 'lobby' && (!prev || prev.turn !== S.turn || prev.phase !== S.phase)) { sel = null; if (mi >= 0 && S.turn === mi) view = mi; }
-  shake = S.phase === 'play' && S.rolls > 0 && (!prev || prev.rolls !== S.rolls || prev.turn !== S.turn);
+  const rolled = prev && prev.phase === 'play' && S.phase === 'play' && S.rolls > 0 && (prev.turn !== S.turn || prev.rolls < S.rolls);
+  const thrown = rolled ? S.dice.map((_, i) => i).filter(i => !S.held[i]) : [];
+  if (thrown.length && !reduced) { rollEnd = Date.now() + ROLL_MS; setTimeout(render, ROLL_MS + 30); }
   render();
-  shake = false;
+  if (thrown.length) throwDice(thrown);
   // Dva istovremena ulaska: ako je moj pregažen, uđi ponovo.
   if (wantJoin && S.phase === 'lobby' && mi < 0) act(s => J.join(s, me.id, me.name));
 }
@@ -180,120 +304,239 @@ function act(fn) {
   clients.forEach(pub);
 }
 const myIndex = () => (S ? S.players.findIndex(p => p.id === me.id) : -1);
-const myTurn = () => S && S.phase === 'play' && S.players[S.turn] && S.players[S.turn].id === me.id;
+const myTurn = () => !!(S && S.phase === 'play' && S.players[S.turn] && S.players[S.turn].id === me.id);
 const move = fn => { if (myTurn()) act(fn); };
+const rolling = () => Date.now() < rollEnd;
+
+// ---------- kockice ----------
+function dieHtml(v, i, tag = 'button') {
+  const faces = [1, 2, 3, 4, 5, 6].map(f => `<span class="face f${f}">${Array.from({ length: 9 }, (_, k) => `<i${PIPS[f].includes(k) ? ' class="p"' : ''}></i>`).join('')}</span>`).join('');
+  return `<${tag} class="die"${i != null ? ` data-act="hold" data-i="${i}"` : ''}><span class="mv"><span class="sh"></span><span class="cube" style="transform:${orient(v, 0)}">${faces}</span></span></${tag}>`;
+}
+
+// Kockice uleću odozdo (iz ruke), odskoče i dok se kotrljaju okreću se nekoliko puta pre nego što stanu na pravu stranu.
+function throwDice(idx) {
+  const box = $('#dice');
+  if (!box) return;
+  const W = box.clientWidth, H = box.clientHeight, mine = myTurn();
+  idx.forEach((i, k) => {
+    const el = box.children[i], v = S.dice[i];
+    if (!el || !v) return;
+    const mv = el.firstElementChild, sh = mv.firstElementChild, cube = mv.lastElementChild;
+    el.jz = rnd(-16, 16); el.jx = rnd(-4, 4); el.jy = rnd(-7, 7);
+    const end = orient(v, el.jz);
+    mv.style.transform = `translate(${el.jx}px,${el.jy}px)`;
+    cube.style.transform = end;
+    if (reduced) return;
+    const sx = (W / 2 - (el.offsetLeft + el.offsetWidth / 2)) * 0.7 + rnd(-40, 40), sy = H + rnd(30, 80);
+    const spin = () => (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 2)) * 360;
+    const start = `rotateZ(${el.jz + rnd(-220, 220)}deg) rotateX(${ORI[v][0] + spin()}deg) rotateY(${ORI[v][1] + spin()}deg)`;
+    const tr = (x, y, s) => `translate(${x}px,${y}px) scale(${s})`;
+    const opt = { duration: 1000 + rnd(0, 140), delay: k * 45, fill: 'backwards' };
+    const { jx, jy } = el;
+    mv.animate([
+      { transform: tr(sx, sy, 1.7), offset: 0, easing: 'cubic-bezier(.2,.6,.4,1)' },
+      { transform: tr(sx * 0.3 + jx, jy + 10, 1), offset: 0.45, easing: 'ease-out' },
+      { transform: tr(sx * 0.1 + jx, jy - 6, 1.14), offset: 0.62, easing: 'ease-in' },
+      { transform: tr(jx, jy, 1), offset: 0.8, easing: 'ease-out' },
+      { transform: tr(jx, jy, 1.035), offset: 0.9, easing: 'ease-in' },
+      { transform: tr(jx, jy, 1), offset: 1 },
+    ], opt);
+    cube.animate([{ transform: start }, { transform: end }], { ...opt, easing: 'cubic-bezier(.12,.62,.25,1)' });
+    const low = { transform: 'translate(3px,6px)', opacity: 0.6 };
+    sh.animate([
+      { transform: 'translate(18px,28px) scale(1.15)', opacity: 0.15 },
+      { ...low, offset: 0.45 },
+      { transform: 'translate(9px,14px) scale(1.05)', opacity: 0.35, offset: 0.62 },
+      { ...low, offset: 0.8 },
+      low,
+    ], opt);
+    if (mine && k === 0 && navigator.vibrate) setTimeout(() => { try { navigator.vibrate([14, 90, 10]); } catch {} }, opt.duration * 0.45);
+  });
+}
 
 // ---------- prikaz ----------
 function render() {
-  const focused = document.activeElement && document.activeElement.id === 'name';
-  if (!room || (!S && loaded)) app.innerHTML = head() + formHtml(true);
-  else if (!S) app.innerHTML = head() + '<p class="center mute">Povezivanje…</p>';
-  else if (S.phase === 'lobby') app.innerHTML = head() + lobbyHtml();
-  else app.innerHTML = head() + gameHtml();
-  if (focused) { const el = document.getElementById('name'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+  topEl.innerHTML = headerHtml();
+  if (!room || (!S && loaded)) screen('form', formHtml(true));
+  else if (!S) screen('wait', '<div class="card mute" style="text-align:center">Povezivanje…</div>');
+  else if (S.phase === 'lobby') screen('lobby', myIndex() < 0 ? joinHtml() : lobbyHtml());
+  else return renderGame();
+  setBar('');
 }
 
-function head() {
+// Ekran se crta ponovo samo kad se promeni, da ne bi pobrisao ime koje se upravo kuca.
+function screen(name, html) {
+  if (screenName === name && screenHtml === html) return;
+  const typed = document.getElementById('name');
+  const val = typed && typed.value, focused = typed && document.activeElement === typed;
+  screenName = name; screenHtml = html;
+  main.innerHTML = html;
+  const el = document.getElementById('name');
+  if (el && typed) { el.value = val; if (focused) el.focus(); }
+}
+
+function setBar(html) {
+  bar.hidden = !html;
+  document.body.classList.toggle('hasbar', !!html);
+  if (html) bar.innerHTML = `<div class="in">${html}</div>`;
+}
+
+const LINK_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 013.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 01-3.7-3.7L5.3 7.8"/></svg>';
+
+function headerHtml() {
   const on = clients.some(c => c.connected);
-  const net = room ? `<span class="dot${on ? ' ok' : ''}" title="${on ? 'Povezano' : 'Nema veze'}"></span>${on ? '' : '<span class="mute">nema veze…</span>'}` : '';
-  const link = S && S.phase !== 'lobby' ? `<button class="btn ghost sm" data-act="copy">${copied ? 'Link kopiran ✓' : 'Kopiraj link'}</button>` : '';
-  return `<header><h1>Jamb</h1>${net}<span class="sp"></span>${link}</header>`;
+  const mark = Array.from({ length: 9 }, (_, k) => `<i${k === 4 ? ' class="r"' : [0, 2, 6, 8].includes(k) ? ' class="p"' : ''}></i>`).join('');
+  const net = room ? `<span class="net"><span class="dot${on ? ' ok' : ''}"></span>${on ? '' : 'nema veze'}</span>` : '';
+  const inv = S && S.phase !== 'lobby' && myIndex() >= 0 ? `<button class="pill" data-act="invite">${LINK_ICON}${copied ? 'Kopirano ✓' : 'Pozovi'}</button>` : '';
+  return `<div class="logo"><span class="mark">${mark}</span>Jamb</div><span class="sp"></span>${net}${inv}`;
 }
 
-function formHtml(create) {
-  return `<div class="card">
-    <h2>${create ? 'Nova igra' : 'Uđi u igru'}</h2>
-    ${create && room ? '<p class="mute">U ovoj sobi još nema igre — napravi je.</p>' : ''}
-    <label for="name">Tvoje ime</label>
-    <input type="text" id="name" maxlength="16" autocomplete="nickname" placeholder="npr. Pera" value="${esc(me.name)}">
-    ${create ? `<label style="margin-top:16px">Broj kockica</label>
-    <div class="seg"><label><input type="radio" name="nd" value="6" checked>6 (računa se 5)</label><label><input type="radio" name="nd" value="5">5</label></div>` : '<div style="height:16px"></div>'}
-    <button class="btn acc" style="width:100%" data-act="${create ? 'create' : 'join'}">${create ? 'Napravi igru' : 'Uđi'}</button>
-  </div>${rulesHtml()}`;
+const heroDice = () => `<div class="night idle">${[5, 3, 6].map(v => dieHtml(v, null, 'span')).join('')}</div>`;
+
+function formHtml() {
+  return `<section class="card hero">${heroDice()}<div class="body">
+    <div class="eyebrow"><span class="dot"></span><b>Jamb</b> · ${today}</div>
+    <h1 class="title">Nova<br>partija</h1>
+    <p class="lead">Napravi sobu, pošalji link i igrajte zajedno — svako sa svog telefona.</p>
+    <label class="l" for="name">Tvoje ime</label>
+    <div class="field"><input id="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="npr. Pera" value="${esc(me.name)}"></div>
+    <label class="l" style="margin-top:20px">Broj kockica</label>
+    <div class="chips"><button class="chip" data-act="nd" data-v="6" aria-pressed="${nd === 6}">6 kockica</button><button class="chip" data-act="nd" data-v="5" aria-pressed="${nd === 5}">5 kockica</button></div>
+    <button class="btn red wide" data-act="create">Napravi igru</button>
+    ${room ? '<p class="note">U ovoj sobi još nema igre, pa praviš novu.</p>' : ''}
+  </div></section>${rulesHtml()}`;
+}
+
+function joinHtml() {
+  if (S.players.length >= 4) return '<div class="card">Soba je puna (4 igrača).</div>';
+  const host = S.players[0] ? S.players[0].name : 'Neko';
+  return `<section class="card hero">${heroDice()}<div class="body">
+    <div class="eyebrow"><span class="dot"></span><b>Poziv</b> · ${S.nDice} kockica</div>
+    <h1 class="title">${esc(host)}<br>te zove</h1>
+    <p class="lead">Upiši ime i uđi u partiju jamba.</p>
+    <label class="l" for="name">Tvoje ime</label>
+    <div class="field"><input id="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="npr. Pera" value="${esc(me.name)}"></div>
+    <div style="height:20px"></div>
+    <button class="btn red wide" data-act="join">Uđi u igru</button>
+  </div></section>${rulesHtml()}`;
 }
 
 function lobbyHtml() {
-  const mi = myIndex();
-  if (mi < 0) return S.players.length >= 4 ? '<div class="card">Soba je puna (4 igrača).</div>' : `<p class="mute" style="margin:8px 0 0">${esc(S.players.map(p => p.name).join(', '))} te čeka.</p>` + formHtml(false);
-  return `<div class="card">
-    <h2>Pošalji link</h2>
-    <div class="row"><input type="text" id="link" readonly value="${esc(location.href)}" style="flex:1;min-width:180px">
-    <button class="btn" data-act="copy">${copied ? 'Kopirano ✓' : 'Kopiraj'}</button>
-    ${navigator.share ? '<button class="btn ghost" data-act="share">Pošalji</button>' : ''}</div>
-  </div>
-  <div class="card">
-    <h2>Igrači (${S.players.length}/4) · ${S.nDice} kockica</h2>
-    <ul class="plist">${S.players.map((p, i) => `<li>${esc(p.name)}${i === mi ? ' <span class="mute">(ti)</span>' : ''}</li>`).join('')}</ul>
-    ${mi === 0 ? `<button class="btn acc" style="width:100%" data-act="start">${S.players.length > 1 ? 'Počni igru' : 'Počni sam (ili sačekaj da neko uđe)'}</button>`
-      : `<p class="mute center">Čeka se da ${esc(S.players[0].name)} počne igru…</p>`}
-  </div>${rulesHtml()}`;
+  const mi = myIndex(), host = mi === 0;
+  const share = navigator.share
+    ? `<div class="row2"><button class="btn" data-act="share">Pošalji</button><button class="btn line" data-act="copy">${copied ? 'Kopirano ✓' : 'Kopiraj'}</button></div>`
+    : `<button class="btn wide" data-act="copy">${copied ? 'Kopirano ✓' : 'Kopiraj link'}</button>`;
+  const players = S.players.map((p, i) => `<li><span class="av${i === mi ? ' me' : ''}">${esc(p.name[0].toUpperCase())}</span><div><b>${esc(p.name)}</b><small>${i === 0 ? 'domaćin' : 'igrač'}${i === mi ? ' · ti' : ''}</small></div></li>`).join('');
+  return `<section class="card hero">${heroDice()}<div class="body">
+    <div class="eyebrow"><span class="dot"></span><b>Soba</b> · ${S.nDice} kockica</div>
+    <h1 class="title">${host ? 'Pozovi<br>igrača' : 'Spremni<br>ste'}</h1>
+    ${host ? `<p class="lead">Pošalji ovaj link — ko ga otvori, ulazi u tvoju partiju.</p><div class="linkbox">${LINK_ICON.replace('<svg', '<svg width="16" height="16"')}<span>${esc(location.href)}</span></div>${share}`
+      : `<p class="lead">${esc(S.players[0].name)} pokreće partiju čim svi uđu.</p>`}
+  </div></section>
+  <section class="card"><div class="h">Igrači<span>${S.players.length}/4</span></div><ul class="list">${players}</ul>
+    ${host ? `<button class="btn red wide" data-act="start">${S.players.length > 1 ? 'Počni igru' : 'Počni sam'}</button>${S.players.length > 1 ? '' : '<p class="note">Ili sačekaj da neko uđe preko linka.</p>'}`
+      : '<div class="wait" style="justify-content:center"><span class="typing"><i></i><i></i><i></i></span>Čeka se početak</div>'}
+  </section>${rulesHtml()}`;
 }
 
-function gameHtml() {
-  const mi = myIndex(), mine = myTurn(), cur = S.players[S.turn];
+function renderGame() {
+  if (screenName !== 'game') {
+    screenName = 'game'; screenHtml = '';
+    main.innerHTML = `<nav class="tabs" id="tabs"></nav>
+      <div class="stage" id="stage"><div class="tray night"><div class="st" id="st"></div><div class="dice" id="dice"></div><div class="empty" id="empty"></div></div></div>
+      <div id="win"></div><div class="sheets" id="sheets"></div>${rulesHtml()}`;
+  }
+  const mi = myIndex(), mine = myTurn(), cur = S.players[S.turn] || S.players[0], busy = rolling();
   if (view == null || !S.players[view]) view = mi >= 0 ? mi : S.turn;
   if (mine && S.ann != null) sel = { c: 'n', r: S.ann };
   if (sel && !(mine && J.canWrite(S, sel.c, sel.r))) sel = null;
   const totals = S.players.map(p => J.total(p.sheet));
-  const lastTxt = S.last ? `${esc(S.players[S.last.p].name)}: ${+S.last.pts} · ${rowName(S.last.row)} ${COLSYM[S.last.col]}` : '';
+  const play = S.phase === 'play';
 
-  let top;
-  if (S.phase === 'end') {
-    const order = S.players.map((p, i) => i).sort((a, b) => totals[b] - totals[a]);
-    const tie = order.length > 1 && totals[order[0]] === totals[order[1]];
-    top = `<div class="card"><h2>${tie ? 'Nerešeno!' : `Pobeda: ${esc(S.players[order[0]].name)} 🎉`}</h2>
-      <ol class="rank">${order.map(i => `<li>${esc(S.players[i].name)}<span>${totals[i]}</span></li>`).join('')}</ol>
-      ${mi >= 0 ? '<button class="btn acc" style="width:100%" data-act="rematch">Nova partija</button>' : ''}</div>`;
-  } else {
-    const canHold = mine && S.rolls >= 1 && S.rolls < 3;
-    const dice = S.dice.map((v, i) => `<button class="die${S.held[i] ? ' held' : ''}${v ? '' : ' blank'}${shake && v && !S.held[i] ? ' shake' : ''}" data-act="hold" data-i="${i}"${canHold ? '' : ' disabled'} aria-pressed="${!!S.held[i]}" aria-label="${v ? 'Kockica ' + v : 'Kockica nije bačena'}${S.held[i] ? ', čuva se' : ''}">${Array.from({ length: 9 }, (_, k) => `<i${PIPS[v] && PIPS[v].includes(k) ? ' class="p"' : ''}></i>`).join('')}</button>`).join('');
-    let acts = '', hint = '';
-    if (mine) {
-      const rollTxt = S.rolls === 0 ? 'Baci kockice' : S.rolls < 3 ? `Baci ponovo (još ${3 - S.rolls})` : 'Nema više bacanja';
-      acts = `<button class="btn" data-act="roll"${J.canRoll(S) ? '' : ' disabled'}>${rollTxt}</button>`;
-      if (sel) {
-        if (sel.c === 'n' && J.canAnnounce(S, sel.r)) acts += `<button class="btn ghost" data-act="announce">Najavi ${rowName(sel.r)}</button>`;
-        acts += `<button class="btn acc" data-act="write">Upiši ${J.score(sel.r, S.dice, S.rolls)} · ${rowName(sel.r)} ${COLSYM[sel.c]}</button>`;
+  $('#tabs').innerHTML = S.players.length > 1 ? S.players.map((p, i) => `<button class="tab${i === view ? ' on' : ''}" data-act="view" data-i="${i}">${play && i === S.turn ? '<span class="dot"></span>' : ''}${esc(p.name)}${i === mi ? ' (ti)' : ''}<span class="badge">${totals[i]}</span></button>`).join('') : '';
+  $('#tabs').hidden = S.players.length < 2;
+
+  // tacna sa kockicama
+  $('#stage').hidden = !play;
+  if (play) {
+    $('#st').innerHTML = `<span class="dot"></span><b>${mine ? 'Ti' : esc(cur.name)}</b><span>${S.rolls ? `· bacanje ${S.rolls} od 3` : '· na potezu'}</span>${S.ann != null ? `<span class="ann">${esc(rowName(S.ann))}</span>` : ''}<span class="rolls">${[1, 2, 3].map(k => `<i${k <= S.rolls ? ' class="on"' : ''}></i>`).join('')}</span>`;
+    $('#empty').textContent = S.rolls ? '' : mine ? 'Tvoj red — baci kockice' : `${cur.name} se sprema da baci…`;
+    const box = $('#dice');
+    if (box.children.length !== S.nDice) box.innerHTML = S.dice.map((_, i) => dieHtml(1, i)).join('');
+    const canHold = mine && S.rolls >= 1 && S.rolls < 3 && !busy;
+    [...box.children].forEach((el, i) => {
+      const v = S.dice[i];
+      el.classList.toggle('hide', !v || !S.rolls);
+      el.classList.toggle('held', !!S.held[i]);
+      el.disabled = !canHold;
+      el.setAttribute('aria-pressed', String(!!S.held[i]));
+      el.setAttribute('aria-label', v ? `Kockica ${v}${S.held[i] ? ', čuvaš je' : ''}` : 'Kockica');
+      if (v) {
+        el.firstElementChild.style.transform = `translate(${el.jx || 0}px,${el.jy || 0}px)`;
+        el.firstElementChild.lastElementChild.style.transform = orient(v, el.jz || 0);
       }
-      hint = S.rolls === 0 ? 'Tvoj red — baci kockice.'
-        : S.ann != null ? `Najavljeno: ${rowName(S.ann)}. ${S.rolls < 3 ? 'Bacaj dalje ili upiši.' : 'Upiši.'}`
-        : S.rolls === 1 && !J.canRoll(S) ? 'Ostala ti je samo najava: tapni polje u koloni N, pa najavi ili upiši.'
-        : S.rolls < 3 ? 'Tapni kockice koje čuvaš pa baci ponovo, ili tapni polje za upis.'
-        : 'Tapni polje u koje upisuješ.';
-    } else {
-      hint = S.rolls === 0 ? `${esc(cur.name)} još nije bacio/la.` : `${esc(cur.name)}: bacanje ${S.rolls}/3${S.ann != null ? ' · najava: ' + rowName(S.ann) : ''}`;
-    }
-    top = `<section class="turn">
-      <div class="who">${mine ? 'Ti si na potezu' : 'Na potezu: ' + esc(cur.name)}<small>${lastTxt}</small></div>
-      <div class="dice">${dice}</div>
-      ${acts ? `<div class="acts">${acts}</div>` : ''}
-      <div class="hint" aria-live="polite">${hint}</div>
-    </section>`;
+    });
   }
 
-  const tabs = S.players.length > 1 ? `<nav class="tabs">${S.players.map((p, i) => `<button class="tab${i === view ? ' on' : ''}" data-act="view" data-i="${i}"><b>${S.phase === 'play' && i === S.turn ? '● ' : ''}${esc(p.name)}${i === mi ? ' (ti)' : ''}</b><span>${totals[i]} poena</span></button>`).join('')}</nav>` : '';
-  const sheets = S.players.map((p, i) => sheetHtml(p, i, i === mi && mine, totals[i], i === view)).join('');
-  return `${top}${tabs}<div class="sheets">${sheets}</div>${rulesHtml()}`;
+  $('#win').innerHTML = S.phase === 'end' ? winHtml(totals, mi) : '';
+  $('#sheets').innerHTML = S.players.map((p, i) => sheetHtml(p, i, i === mi && mine && !busy, totals[i], i === view, mi)).join('');
+
+  // donja traka
+  if (!play) return setBar('');
+  if (!mine) {
+    const last = S.last ? `${S.players[S.last.p].name} je upisao/la ${S.last.pts} · ${rowName(S.last.row)} · ${COLNAME[S.last.col]}` : 'Čekaš svoj red.';
+    return setBar(`<div class="wait"><span class="typing"><i></i><i></i><i></i></span><div>Na potezu: ${esc(cur.name)}<small>${esc(S.rolls ? `baca ${S.rolls}/3` : last)}</small></div></div>`);
+  }
+  const hint = busy ? 'Kockice se kotrljaju…'
+    : S.rolls === 0 ? (S.last && S.last.p !== mi ? `${S.players[S.last.p].name}: ${S.last.pts} · ${rowName(S.last.row)} · ${COLNAME[S.last.col]}. Tvoj red!` : 'Tvoj red — baci kockice.')
+    : S.ann != null ? `Najavljeno: ${rowName(S.ann)}. ${S.rolls < 3 ? 'Bacaj dalje ili upiši.' : 'Upiši.'}`
+    : S.rolls === 1 && !J.canRoll(S) ? 'Ostala je samo najava — izaberi polje u koloni N.'
+    : S.rolls < 3 ? 'Tapni kockice koje čuvaš i baci ponovo — ili izaberi polje.'
+    : 'Izaberi polje za upis.';
+  let acts = '';
+  if (S.rolls < 3) acts += `<button class="btn" data-act="roll"${J.canRoll(S) && !busy ? '' : ' disabled'}>${S.rolls === 0 ? 'Baci kockice' : `Baci ponovo <span class="n">${3 - S.rolls}</span>`}</button>`;
+  if (sel && sel.c === 'n' && J.canAnnounce(S, sel.r) && !busy) acts += '<button class="btn line" data-act="announce">Najavi</button>';
+  if (S.rolls > 0) acts += sel && !busy
+    ? `<button class="btn red two" data-act="write">Upiši ${J.score(sel.r, S.dice, S.rolls)}<small>${esc(rowName(sel.r))} · ${COLNAME[sel.c]}</small></button>`
+    : '<button class="btn red" disabled>Izaberi polje</button>';
+  setBar(`<div class="hint" aria-live="polite">${esc(hint)}</div><div class="acts">${acts}</div>`);
 }
 
-function sheetHtml(p, pi, active, total, on) {
+function winHtml(totals, mi) {
+  const order = S.players.map((_, i) => i).sort((a, b) => totals[b] - totals[a]);
+  const tie = order.length > 1 && totals[order[0]] === totals[order[1]];
+  const w = order[0];
+  const title = tie ? 'Nerešeno!' : w === mi ? 'Pobeda! 🎉' : `${esc(S.players[w].name)} pobeđuje`;
+  return `<section class="card night win">
+    <div class="eyebrow"><span class="dot"></span>Kraj partije</div>
+    <div class="wname">${title}</div>
+    <div class="wsub">${totals[w]} poena</div>
+    ${order.length > 1 ? `<ol class="wrank">${order.map(i => `<li>${esc(S.players[i].name)}${i === mi ? ' (ti)' : ''}<b>${totals[i]}</b></li>`).join('')}</ol>` : ''}
+    ${mi >= 0 ? '<button class="btn red wide" data-act="rematch">Nova partija</button>' : ''}
+  </section>`;
+}
+
+function sheetHtml(p, pi, active, total, on, mi) {
   const sm = Object.fromEntries(J.COLS.map(c => [c, J.sums(p.sheet[c])]));
+  const turnHere = S.phase === 'play' && pi === S.turn;
   const cell = (c, r) => {
     const v = p.sheet[c][r];
     const last = S.last && S.last.p === pi && S.last.col === c && S.last.row === r;
-    if (v != null) return `<td class="f${v === 0 ? ' zero' : ''}${last ? ' last' : ''}">${+v}</td>`;
-    const ann = S.phase === 'play' && pi === S.turn && c === 'n' && S.ann === r;
+    if (v != null) return `<td class="f${v === 0 ? ' z' : ''}${last ? ' last' : ''}">${+v}</td>`;
+    const ann = turnHere && c === 'n' && S.ann === r;
     if (active && J.canWrite(S, c, r)) {
       const pts = J.score(r, S.dice, S.rolls), picked = sel && sel.c === c && sel.r === r;
-      return `<td><button class="open${picked ? ' on' : ''}${ann ? ' ann' : ''}" data-act="sel" data-c="${c}" data-r="${r}" aria-label="${J.ROWS[r]}, ${COLNAME[c]}: ${pts}">${pts}</button></td>`;
+      return `<td><button class="o${picked ? ' on' : ''}${ann ? ' ann' : ''}" data-act="sel" data-c="${c}" data-r="${r}" aria-label="${rowName(r)}, ${COLNAME[c]}: ${pts}">${pts}</button></td>`;
     }
-    return ann ? '<td class="ann" title="Najavljeno">★</td>' : '<td></td>';
+    return ann ? '<td class="annc" title="Najavljeno">★</td>' : '<td></td>';
   };
   const rows = (a, b) => { let h = ''; for (let r = a; r <= b; r++) h += `<tr><th scope="row">${J.ROWS[r]}</th>${J.COLS.map(c => cell(c, r)).join('')}</tr>`; return h; };
   const sumRow = (label, title, f) => `<tr class="sum"><th scope="row" title="${title}">${label}</th>${J.COLS.map(c => `<td>${f(sm[c])}</td>`).join('')}</tr>`;
-  return `<div class="sheet${on ? ' on' : ''}"><table>
-    <caption>${S.phase === 'play' && pi === S.turn ? '● ' : ''}${esc(p.name)}<span>${total}</span></caption>
-    <thead><tr><th></th>${J.COLS.map(c => `<th scope="col" title="${COLNAME[c]}">${COLSYM[c]}</th>`).join('')}</tr></thead>
+  return `<div class="sheet${on ? ' on' : ''}">
+    <div class="cap">${turnHere ? '<span class="dot"></span>' : ''}${esc(p.name)}${pi === mi ? '<span class="you">ti</span>' : ''}<span class="tot">${total}</span></div>
+    <table><colgroup><col class="c0"><col><col><col><col></colgroup>
+    <thead><tr><th></th>${J.COLS.map(c => `<th scope="col" title="${COLNAME[c]}">${COLSYM[c]}<small>${COLSHORT[c]}</small></th>`).join('')}</tr></thead>
     <tbody>${rows(0, 5)}${sumRow('Zbir', '60 ili više donosi +30', x => x.s1 + (x.bonus ? '<sup>+30</sup>' : ''))}
     ${rows(6, 7)}${sumRow('Razlika', '(Max − Min) × broj jedinica', x => x.s2)}
     ${rows(8, 12)}${sumRow('Zbir', 'Kenta + Triling + Ful + Poker + Jamb', x => x.s3)}
@@ -302,11 +545,11 @@ function sheetHtml(p, pi, active, total, on) {
 }
 
 function rulesHtml() {
-  return `<details><summary>Pravila</summary><ul>
-    <li>U potezu imaš do 3 bacanja. Posle bacanja tapni kockice koje čuvaš, ostale bacaš ponovo. Potez se završava upisom u jedno polje.</li>
+  return `<details class="card rules"><summary class="h">Pravila<span>prikaži</span></summary><ul>
+    <li>U potezu imaš do 3 bacanja. Posle bacanja tapni kockice koje čuvaš (pocrvene), ostale bacaš ponovo. Potez se završava upisom u jedno polje.</li>
     <li>Sa 6 kockica računa se najboljih 5.</li>
     <li><b>↓ Nadole</b> se popunjava redom odozgo, <b>↑ Nagore</b> redom odozdo, <b>↕ Slobodna</b> bilo kojim redom.</li>
-    <li><b>N Najava</b>: posle prvog bacanja najaviš polje i onda moraš da upišeš baš njega (ili upišeš odmah posle prvog bacanja).</li>
+    <li><b>N Najava</b>: posle prvog bacanja izabereš polje u koloni N i tapneš „Najavi" — onda moraš da upišeš baš njega. Možeš i da upišeš odmah posle prvog bacanja.</li>
     <li>1–6: zbir kockica tog broja. Ako je zbir tih šest polja 60 ili više, dobijaš +30.</li>
     <li>Max i Min: zbir kockica. Računa se (Max − Min) × broj upisanih jedinica.</li>
     <li>Kenta (1–5 ili 2–6): 66 iz prvog, 56 iz drugog, 46 iz trećeg bacanja.</li>
@@ -322,13 +565,27 @@ function readName() {
   store.set('jamb-name', me.name);
 }
 
-app.addEventListener('click', e => {
+function copyLink() {
+  const done = () => { copied = true; render(); setTimeout(() => { copied = false; render(); }, 1800); };
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = location.href; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(ta); ta.select();
+    try { if (document.execCommand('copy')) done(); } catch {}
+    ta.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(location.href).then(done, fallback);
+  else fallback();
+}
+const shareLink = () => navigator.share({ title: 'Jamb', text: `${me.name || 'Neko'} te zove na partiju jamba 🎲`, url: location.href }).catch(() => {});
+
+document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
   const a = b.dataset.act;
-  if (a === 'create') {
+  if (a === 'nd') { nd = +b.dataset.v; document.querySelectorAll('[data-act=nd]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+  else if (a === 'create') {
     readName();
-    const nd = +(document.querySelector('input[name=nd]:checked') || {}).value || 6;
     if (!room) { room = rid(8); history.replaceState(null, '', '#' + room); connect(); }
     const t = J.newGame(nd);
     J.join(t, me.id, me.name);
@@ -344,15 +601,13 @@ app.addEventListener('click', e => {
   else if (a === 'write') { if (sel) move(s => J.write(s, sel.c, sel.r)); }
   else if (a === 'announce') { if (sel) move(s => J.announce(s, sel.r)); }
   else if (a === 'view') { view = +b.dataset.i; render(); }
-  else if (a === 'share') navigator.share({ title: 'Jamb', text: 'Hajde na partiju jamba!', url: location.href }).catch(() => {});
-  else if (a === 'copy') {
-    const done = () => { copied = true; render(); setTimeout(() => { copied = false; render(); }, 1800); };
-    const el = document.getElementById('link');
-    if (el) el.select();
-    (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(done, () => { try { if (el && document.execCommand('copy')) done(); } catch {} });
-  }
+  else if (a === 'share') shareLink();
+  else if (a === 'copy') copyLink();
+  else if (a === 'invite') navigator.share ? shareLink() : copyLink();
 });
-app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') app.querySelector('[data-act=create],[data-act=join]').click(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'name') { const b = $('[data-act=create],[data-act=join]'); if (b) b.click(); }
+});
 window.addEventListener('hashchange', () => location.reload());
 
 if (room) connect();
