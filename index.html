@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamb</title>
+<meta name="description" content="Jamb za dvoje (ili do četvoro) — otvori link i igraj.">
+<meta property="og:title" content="Jamb — hajde da igramo">
+<meta property="og:description" content="Otvori link, upiši ime i bacaj kockice.">
+<meta name="theme-color" content="#f4efe4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23c8402f'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Ccircle cx='22' cy='10' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='10' cy='22' r='3'/%3E%3Ccircle cx='22' cy='22' r='3'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4efe4;--paper:#fffdf7;--ink:#1d2a44;--mute:#8d8877;--line:#ddd5c1;--acc:#c8402f;--ok:#2f7d4f;--hold:#f5c951;--die:#fff;--pip:#1d2a44}
+@media(prefers-color-scheme:dark){:root{--bg:#14161b;--paper:#1d2027;--ink:#ebe8df;--mute:#8b8d94;--line:#343842;--acc:#ff7a66;--ok:#6fcf97;--die:#f3f1ea;--pip:#1b1d22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:1000px;margin:0 auto;padding:0 12px 48px}
+header{display:flex;align-items:center;gap:10px;padding:12px 0 6px}
+h1{font-size:22px;margin:0;font-weight:800;letter-spacing:.3px}
+h2{font-size:18px;margin:0 0 12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none}
+.dot.ok{background:var(--ok)}
+.sp{flex:1}
+.mute{color:var(--mute)}
+.center{text-align:center}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--ink);color:var(--paper);min-height:46px}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.card label{display:block;font-weight:600;margin:0 0 6px}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;gap:8px;margin:0 0 16px}
+.seg label{flex:1;margin:0;border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-weight:600}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.plist{list-style:none;padding:0;margin:0 0 16px}
+.plist li{padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}
+
+.turn{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0 10px;border-bottom:1px solid var(--line)}
+.who{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:17px}
+.who small{font-weight:500;color:var(--mute);font-size:13px;margin-left:auto;text-align:right}
+.dice{display:flex;gap:8px;justify-content:center;margin:14px 0 10px}
+.die{--d:min(13.5vw,56px);width:var(--d);height:var(--d);flex:none;border-radius:22%;background:var(--die);border:1.5px solid #0002;box-shadow:0 3px 0 #0003;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--d)*.12);transition:transform .15s,background .15s}
+.die i{border-radius:50%;width:72%;height:72%;place-self:center}
+.die i.p{background:var(--pip)}
+.die.held{transform:translateY(-9px);background:var(--hold)}
+.die:disabled{cursor:default}
+.die.blank{opacity:.45}
+.shake{animation:shake .45s}
+@keyframes shake{0%{transform:rotate(-25deg) scale(.8)}40%{transform:rotate(18deg) scale(1.08)}70%{transform:rotate(-8deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.die{transition:none}}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1;white-space:nowrap}
+.hint{font-size:13px;color:var(--mute);margin-top:8px;min-height:18px}
+
+.tabs{display:flex;gap:6px;margin:12px 0 8px;overflow-x:auto}
+.tab{flex:1;border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:8px 10px;text-align:left;min-width:0}
+.tab b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab span{font-size:13px;color:var(--mute)}
+.tab.on{background:var(--paper);border-color:var(--ink)}
+.sheets{display:flex;gap:14px;align-items:flex-start;margin-top:8px}
+.sheet{display:none;flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sheet.on{display:block}
+@media(min-width:760px){.sheet{display:block}.tabs{display:none}.sheets{margin-top:14px}}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+caption{padding:10px 12px;text-align:left;font-weight:800}
+caption span{float:right;font-weight:700}
+th,td{border-top:1px solid var(--line);border-left:1px solid var(--line);height:38px;padding:0;text-align:center}
+th:first-child{border-left:0;width:27%;text-align:left;padding-left:12px;font-weight:600}
+thead th{font-size:17px;height:34px;color:var(--mute)}
+td.f{font-weight:800}
+td.zero{color:var(--mute);font-weight:500}
+td.last{background:color-mix(in srgb,var(--hold) 40%,transparent)}
+td.ann{box-shadow:inset 0 0 0 2.5px var(--acc);color:var(--acc)}
+.open{display:block;width:100%;height:38px;border:0;background:transparent;color:var(--mute);opacity:.75}
+.open:hover{background:color-mix(in srgb,var(--hold) 25%,transparent)}
+.open.on{background:var(--hold);color:#1d2a44;font-weight:800;opacity:1}
+.open.ann{box-shadow:inset 0 0 0 2.5px var(--acc)}
+tr.sum th,tr.sum td{background:color-mix(in srgb,var(--line) 45%,transparent);font-weight:700;font-size:14px;height:30px}
+tr.sum sup{color:var(--ok);font-size:10px}
+tr.tot th,tr.tot td{font-weight:800;font-size:17px;height:42px}
+.rank{list-style:none;padding:0;margin:0 0 14px;counter-reset:r}
+.rank li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:700;counter-increment:r}
+.rank li::before{content:counter(r) "."}
+.rank li span{margin-left:auto}
+details{margin-top:18px;color:var(--mute);font-size:14px}
+details summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details li{margin:6px 0}
+</style>
+</head>
+<body>
+<div id="app"><p class="center mute">Učitavanje…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
+<script src="jamb.js"></script>
+<script>
+'use strict';
+const J = window.Jamb;
+// ponytail: javni MQTT releji bez naloga, a stanje drže sami klijenti (piše onaj ko je na potezu).
+// Šifra sobe je jedina zaštita i kockice baca klijent; sopstveni server ako zatreba privatnost ili zaštita od varanja.
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const COLSYM = { d: '↓', s: '↕', u: '↑', n: 'N' };
+const COLNAME = { d: 'Nadole', s: 'Slobodna', u: 'Nagore', n: 'Najava' };
+const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+const rowName = r => (r < 6 ? 'red ' : '') + J.ROWS[r];
+
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+const d6 = () => 1 + crypto.getRandomValues(new Uint32Array(1))[0] % 6;
+
+const me = { id: store.get('jamb-id') || rid(10), name: store.get('jamb-name') || '' };
+store.set('jamb-id', me.id);
+let room = location.hash.slice(1).replace(/[^a-z0-9]/gi, '').slice(0, 20);
+let S = null, loaded = false, clients = [], sel = null, view = null, wantJoin = false, shake = false, copied = false;
+
+// ---------- sinhronizacija ----------
+const topic = () => 'jamb-v1/' + room;
+const pub = c => { if (S && c.connected) c.publish(topic(), JSON.stringify(S), { qos: 1, retain: true }); };
+
+function connect() {
+  if (!window.mqtt) { app.innerHTML = '<p class="center">Ne mogu da učitam mrežni deo igre. Proveri internet i osveži stranicu.</p>'; return; }
+  try { S = JSON.parse(store.get('jamb-room-' + room)); } catch {}
+  if (S) loaded = true;
+  clients = BROKERS.map(url => {
+    const c = mqtt.connect(url, { reconnectPeriod: 2000, connectTimeout: 8000 });
+    c.on('connect', () => {
+      c.seen = -1;
+      c.subscribe(topic(), { qos: 1 });
+      // Ako relej nema stanje (ili ima starije od našeg), pošalji mu naše.
+      setTimeout(() => { loaded = true; if (S && c.seen < S.v) pub(c); render(); }, 1500);
+      render();
+    });
+    c.on('message', (_, m, pkt) => onMessage(m.toString(), c, pkt.retain));
+    c.on('close', render);
+    c.on('error', () => {});
+    return c;
+  });
+  setTimeout(() => { if (!loaded) { loaded = true; render(); } }, 9000);
+}
+
+function onMessage(text, c, retained) {
+  let t;
+  try { t = JSON.parse(text); } catch { return; }
+  if (!t || typeof t.v !== 'number' || !Array.isArray(t.players) || !t.phase) return;
+  c.seen = Math.max(c.seen, t.v);
+  if (!S || t.v > S.v || (t.v === S.v && t.n > S.n)) setState(t);
+  else if (retained && t.v < S.v) pub(c); // relej čuva starije stanje od našeg: ispravi ga
+}
+
+function setState(t) {
+  const prev = S;
+  S = t;
+  loaded = true;
+  store.set('jamb-room-' + room, JSON.stringify(S));
+  const mi = myIndex();
+  if (S.phase !== 'lobby' && (!prev || prev.turn !== S.turn || prev.phase !== S.phase)) { sel = null; if (mi >= 0 && S.turn === mi) view = mi; }
+  shake = S.phase === 'play' && S.rolls > 0 && (!prev || prev.rolls !== S.rolls || prev.turn !== S.turn);
+  render();
+  shake = false;
+  // Dva istovremena ulaska: ako je moj pregažen, uđi ponovo.
+  if (wantJoin && S.phase === 'lobby' && mi < 0) act(s => J.join(s, me.id, me.name));
+}
+
+function act(fn) {
+  const t = structuredClone(S);
+  if (fn(t) === false) return;
+  t.v++;
+  t.n = Math.random();
+  setState(t);
+  clients.forEach(pub);
+}
+const myIndex = () => (S ? S.players.findIndex(p => p.id === me.id) : -1);
+const myTurn = () => S && S.phase === 'play' && S.players[S.turn] && S.players[S.turn].id === me.id;
+const move = fn => { if (myTurn()) act(fn); };
+
+// ---------- prikaz ----------
+function render() {
+  const focused = document.activeElement && document.activeElement.id === 'name';
+  if (!room || (!S && loaded)) app.innerHTML = head() + formHtml(true);
+  else if (!S) app.innerHTML = head() + '<p class="center mute">Povezivanje…</p>';
+  else if (S.phase === 'lobby') app.innerHTML = head() + lobbyHtml();
+  else app.innerHTML = head() + gameHtml();
+  if (focused) { const el = document.getElementById('name'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+}
+
+function head() {
+  const on = clients.some(c => c.connected);
+  const net = room ? `<span class="dot${on ? ' ok' : ''}" title="${on ? 'Povezano' : 'Nema veze'}"></span>${on ? '' : '<span class="mute">nema veze…</span>'}` : '';
+  const link = S && S.phase !== 'lobby' ? `<button class="btn ghost sm" data-act="copy">${copied ? 'Link kopiran ✓' : 'Kopiraj link'}</button>` : '';
+  return `<header><h1>Jamb</h1>${net}<span class="sp"></span>${link}</header>`;
+}
+
+function formHtml(create) {
+  return `<div class="card">
+    <h2>${create ? 'Nova igra' : 'Uđi u igru'}</h2>
+    ${create && room ? '<p class="mute">U ovoj sobi još nema igre — napravi je.</p>' : ''}
+    <label for="name">Tvoje ime</label>
+    <input type="text" id="name" maxlength="16" autocomplete="nickname" placeholder="npr. Pera" value="${esc(me.name)}">
+    ${create ? `<label style="margin-top:16px">Broj kockica</label>
+    <div class="seg"><label><input type="radio" name="nd" value="6" checked>6 (računa se 5)</label><label><input type="radio" name="nd" value="5">5</label></div>` : '<div style="height:16px"></div>'}
+    <button class="btn acc" style="width:100%" data-act="${create ? 'create' : 'join'}">${create ? 'Napravi igru' : 'Uđi'}</button>
+  </div>${rulesHtml()}`;
+}
+
+function lobbyHtml() {
+  const mi = myIndex();
+  if (mi < 0) return S.players.length >= 4 ? '<div class="card">Soba je puna (4 igrača).</div>' : `<p class="mute" style="margin:8px 0 0">${esc(S.players.map(p => p.name).join(', '))} te čeka.</p>` + formHtml(false);
+  return `<div class="card">
+    <h2>Pošalji link</h2>
+    <div class="row"><input type="text" id="link" readonly value="${esc(location.href)}" style="flex:1;min-width:180px">
+    <button class="btn" data-act="copy">${copied ? 'Kopirano ✓' : 'Kopiraj'}</button>
+    ${navigator.share ? '<button class="btn ghost" data-act="share">Pošalji</button>' : ''}</div>
+  </div>
+  <div class="card">
+    <h2>Igrači (${S.players.length}/4) · ${S.nDice} kockica</h2>
+    <ul class="plist">${S.players.map((p, i) => `<li>${esc(p.name)}${i === mi ? ' <span class="mute">(ti)</span>' : ''}</li>`).join('')}</ul>
+    ${mi === 0 ? `<button class="btn acc" style="width:100%" data-act="start">${S.players.length > 1 ? 'Počni igru' : 'Počni sam (ili sačekaj da neko uđe)'}</button>`
+      : `<p class="mute center">Čeka se da ${esc(S.players[0].name)} počne igru…</p>`}
+  </div>${rulesHtml()}`;
+}
+
+function gameHtml() {
+  const mi = myIndex(), mine = myTurn(), cur = S.players[S.turn];
+  if (view == null || !S.players[view]) view = mi >= 0 ? mi : S.turn;
+  if (mine && S.ann != null) sel = { c: 'n', r: S.ann };
+  if (sel && !(mine && J.canWrite(S, sel.c, sel.r))) sel = null;
+  const totals = S.players.map(p => J.total(p.sheet));
+  const lastTxt = S.last ? `${esc(S.players[S.last.p].name)}: ${+S.last.pts} · ${rowName(S.last.row)} ${COLSYM[S.last.col]}` : '';
+
+  let top;
+  if (S.phase === 'end') {
+    const order = S.players.map((p, i) => i).sort((a, b) => totals[b] - totals[a]);
+    const tie = order.length > 1 && totals[order[0]] === totals[order[1]];
+    top = `<div class="card"><h2>${tie ? 'Nerešeno!' : `Pobeda: ${esc(S.players[order[0]].name)} 🎉`}</h2>
+      <ol class="rank">${order.map(i => `<li>${esc(S.players[i].name)}<span>${totals[i]}</span></li>`).join('')}</ol>
+      ${mi >= 0 ? '<button class="btn acc" style="width:100%" data-act="rematch">Nova partija</button>' : ''}</div>`;
+  } else {
+    const canHold = mine && S.rolls >= 1 && S.rolls < 3;
+    const dice = S.dice.map((v, i) => `<button class="die${S.held[i] ? ' held' : ''}${v ? '' : ' blank'}${shake && v && !S.held[i] ? ' shake' : ''}" data-act="hold" data-i="${i}"${canHold ? '' : ' disabled'} aria-pressed="${!!S.held[i]}" aria-label="${v ? 'Kockica ' + v : 'Kockica nije bačena'}${S.held[i] ? ', čuva se' : ''}">${Array.from({ length: 9 }, (_, k) => `<i${PIPS[v] && PIPS[v].includes(k) ? ' class="p"' : ''}></i>`).join('')}</button>`).join('');
+    let acts = '', hint = '';
+    if (mine) {
+      const rollTxt = S.rolls === 0 ? 'Baci kockice' : S.rolls < 3 ? `Baci ponovo (još ${3 - S.rolls})` : 'Nema više bacanja';
+      acts = `<button class="btn" data-act="roll"${J.canRoll(S) ? '' : ' disabled'}>${rollTxt}</button>`;
+      if (sel) {
+        if (sel.c === 'n' && J.canAnnounce(S, sel.r)) acts += `<button class="btn ghost" data-act="announce">Najavi ${rowName(sel.r)}</button>`;
+        acts += `<button class="btn acc" data-act="write">Upiši ${J.score(sel.r, S.dice, S.rolls)} · ${rowName(sel.r)} ${COLSYM[sel.c]}</button>`;
+      }
+      hint = S.rolls === 0 ? 'Tvoj red — baci kockice.'
+        : S.ann != null ? `Najavljeno: ${rowName(S.ann)}. ${S.rolls < 3 ? 'Bacaj dalje ili upiši.' : 'Upiši.'}`
+        : S.rolls === 1 && !J.canRoll(S) ? 'Ostala ti je samo najava: tapni polje u koloni N, pa najavi ili upiši.'
+        : S.rolls < 3 ? 'Tapni kockice koje čuvaš pa baci ponovo, ili tapni polje za upis.'
+        : 'Tapni polje u koje upisuješ.';
+    } else {
+      hint = S.rolls === 0 ? `${esc(cur.name)} još nije bacio/la.` : `${esc(cur.name)}: bacanje ${S.rolls}/3${S.ann != null ? ' · najava: ' + rowName(S.ann) : ''}`;
+    }
+    top = `<section class="turn">
+      <div class="who">${mine ? 'Ti si na potezu' : 'Na potezu: ' + esc(cur.name)}<small>${lastTxt}</small></div>
+      <div class="dice">${dice}</div>
+      ${acts ? `<div class="acts">${acts}</div>` : ''}
+      <div class="hint" aria-live="polite">${hint}</div>
+    </section>`;
+  }
+
+  const tabs = S.players.length > 1 ? `<nav class="tabs">${S.players.map((p, i) => `<button class="tab${i === view ? ' on' : ''}" data-act="view" data-i="${i}"><b>${S.phase === 'play' && i === S.turn ? '● ' : ''}${esc(p.name)}${i === mi ? ' (ti)' : ''}</b><span>${totals[i]} poena</span></button>`).join('')}</nav>` : '';
+  const sheets = S.players.map((p, i) => sheetHtml(p, i, i === mi && mine, totals[i], i === view)).join('');
+  return `${top}${tabs}<div class="sheets">${sheets}</div>${rulesHtml()}`;
+}
+
+function sheetHtml(p, pi, active, total, on) {
+  const sm = Object.fromEntries(J.COLS.map(c => [c, J.sums(p.sheet[c])]));
+  const cell = (c, r) => {
+    const v = p.sheet[c][r];
+    const last = S.last && S.last.p === pi && S.last.col === c && S.last.row === r;
+    if (v != null) return `<td class="f${v === 0 ? ' zero' : ''}${last ? ' last' : ''}">${+v}</td>`;
+    const ann = S.phase === 'play' && pi === S.turn && c === 'n' && S.ann === r;
+    if (active && J.canWrite(S, c, r)) {
+      const pts = J.score(r, S.dice, S.rolls), picked = sel && sel.c === c && sel.r === r;
+      return `<td><button class="open${picked ? ' on' : ''}${ann ? ' ann' : ''}" data-act="sel" data-c="${c}" data-r="${r}" aria-label="${J.ROWS[r]}, ${COLNAME[c]}: ${pts}">${pts}</button></td>`;
+    }
+    return ann ? '<td class="ann" title="Najavljeno">★</td>' : '<td></td>';
+  };
+  const rows = (a, b) => { let h = ''; for (let r = a; r <= b; r++) h += `<tr><th scope="row">${J.ROWS[r]}</th>${J.COLS.map(c => cell(c, r)).join('')}</tr>`; return h; };
+  const sumRow = (label, title, f) => `<tr class="sum"><th scope="row" title="${title}">${label}</th>${J.COLS.map(c => `<td>${f(sm[c])}</td>`).join('')}</tr>`;
+  return `<div class="sheet${on ? ' on' : ''}"><table>
+    <caption>${S.phase === 'play' && pi === S.turn ? '● ' : ''}${esc(p.name)}<span>${total}</span></caption>
+    <thead><tr><th></th>${J.COLS.map(c => `<th scope="col" title="${COLNAME[c]}">${COLSYM[c]}</th>`).join('')}</tr></thead>
+    <tbody>${rows(0, 5)}${sumRow('Zbir', '60 ili više donosi +30', x => x.s1 + (x.bonus ? '<sup>+30</sup>' : ''))}
+    ${rows(6, 7)}${sumRow('Razlika', '(Max − Min) × broj jedinica', x => x.s2)}
+    ${rows(8, 12)}${sumRow('Zbir', 'Kenta + Triling + Ful + Poker + Jamb', x => x.s3)}
+    <tr class="tot"><th scope="row">Ukupno</th><td colspan="4">${total}</td></tr></tbody>
+  </table></div>`;
+}
+
+function rulesHtml() {
+  return `<details><summary>Pravila</summary><ul>
+    <li>U potezu imaš do 3 bacanja. Posle bacanja tapni kockice koje čuvaš, ostale bacaš ponovo. Potez se završava upisom u jedno polje.</li>
+    <li>Sa 6 kockica računa se najboljih 5.</li>
+    <li><b>↓ Nadole</b> se popunjava redom odozgo, <b>↑ Nagore</b> redom odozdo, <b>↕ Slobodna</b> bilo kojim redom.</li>
+    <li><b>N Najava</b>: posle prvog bacanja najaviš polje i onda moraš da upišeš baš njega (ili upišeš odmah posle prvog bacanja).</li>
+    <li>1–6: zbir kockica tog broja. Ako je zbir tih šest polja 60 ili više, dobijaš +30.</li>
+    <li>Max i Min: zbir kockica. Računa se (Max − Min) × broj upisanih jedinica.</li>
+    <li>Kenta (1–5 ili 2–6): 66 iz prvog, 56 iz drugog, 46 iz trećeg bacanja.</li>
+    <li>Triling: tri iste + 20 · Ful: tri + dve iste + 30 · Poker: četiri iste + 40 · Jamb: pet istih + 50.</li>
+    <li>Ako nemaš kombinaciju, upisuješ 0. Kad se svi listići popune, pobeđuje ko ima više poena.</li>
+  </ul></details>`;
+}
+
+// ---------- akcije ----------
+function readName() {
+  const el = document.getElementById('name');
+  me.name = (el ? el.value : me.name).trim().slice(0, 16) || 'Igrač';
+  store.set('jamb-name', me.name);
+}
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const a = b.dataset.act;
+  if (a === 'create') {
+    readName();
+    const nd = +(document.querySelector('input[name=nd]:checked') || {}).value || 6;
+    if (!room) { room = rid(8); history.replaceState(null, '', '#' + room); connect(); }
+    const t = J.newGame(nd);
+    J.join(t, me.id, me.name);
+    t.v = 1; t.n = Math.random();
+    setState(t);
+    clients.forEach(pub);
+  } else if (a === 'join') { readName(); wantJoin = true; act(s => J.join(s, me.id, me.name)); }
+  else if (a === 'start') act(J.start);
+  else if (a === 'rematch') act(J.rematch);
+  else if (a === 'roll') { sel = null; move(s => J.roll(s, d6)); }
+  else if (a === 'hold') move(s => J.hold(s, +b.dataset.i));
+  else if (a === 'sel') { const c = b.dataset.c, r = +b.dataset.r; sel = sel && sel.c === c && sel.r === r && S.ann == null ? null : { c, r }; render(); }
+  else if (a === 'write') { if (sel) move(s => J.write(s, sel.c, sel.r)); }
+  else if (a === 'announce') { if (sel) move(s => J.announce(s, sel.r)); }
+  else if (a === 'view') { view = +b.dataset.i; render(); }
+  else if (a === 'share') navigator.share({ title: 'Jamb', text: 'Hajde na partiju jamba!', url: location.href }).catch(() => {});
+  else if (a === 'copy') {
+    const done = () => { copied = true; render(); setTimeout(() => { copied = false; render(); }, 1800); };
+    const el = document.getElementById('link');
+    if (el) el.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(done, () => { try { if (el && document.execCommand('copy')) done(); } catch {} });
+  }
+});
+app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') app.querySelector('[data-act=create],[data-act=join]').click(); });
+window.addEventListener('hashchange', () => location.reload());
+
+if (room) connect();
+render();
+</script>
+</body>
+</html>
