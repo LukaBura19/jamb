@@ -290,6 +290,21 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
 @keyframes ifade{from{opacity:0}}
 @media(min-width:820px){.istage{--s:76px}}
 @media(prefers-reduced-motion:reduce){.ibr,.ihead,.iskip{animation:none}.ititle span,.ichip,.isub,.ibtn,.ifoot,.intro{transition:none}}
+/* nula: HA HA JOJ SARAJ */
+.haha{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle at 50% 45%,#0b0b0c55,#0b0b0c00 70%);animation:hbg 2.4s ease both}
+.haha .bx{position:relative;text-align:center;background:#0b0b0c;color:#fff;border-radius:28px;padding:22px 30px 20px;box-shadow:0 24px 60px #0007;animation:hbox 2.4s cubic-bezier(.2,.9,.3,1.2) both}
+.haha .em{font-size:84px;line-height:1;display:block;animation:hem .7s .15s cubic-bezier(.3,1.6,.5,1) both,hwob .5s .85s ease-in-out 3}
+.haha .t{margin-top:8px;font-weight:900;font-size:40px;line-height:.95;letter-spacing:-.04em}
+.haha .t b{display:block;color:var(--red);animation:hshk .12s .5s linear 8}
+.haha small{display:block;margin-top:10px;color:#9a9aa0;font-size:13px;font-weight:600}
+.haha i{position:absolute;left:50%;top:30%;font-style:normal;font-size:26px;animation:hfly 1.3s .2s ease-out both}
+@keyframes hbg{0%,100%{opacity:0}12%,80%{opacity:1}}
+@keyframes hbox{0%{opacity:0;transform:scale(.4) rotate(-8deg)}14%{opacity:1;transform:scale(1.06) rotate(2deg)}22%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-30px) scale(.9)}}
+@keyframes hem{from{transform:scale(0) rotate(-40deg)}}
+@keyframes hwob{50%{transform:rotate(-14deg) scale(1.12)}}
+@keyframes hshk{25%{transform:translateX(-3px) rotate(-1deg)}75%{transform:translateX(3px) rotate(1deg)}}
+@keyframes hfly{from{opacity:1;transform:translate(-50%,0) scale(.4)}to{opacity:0;transform:translate(calc(-50% + var(--x)),var(--y)) scale(1.1) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.haha,.haha *{animation-duration:.01s!important;animation-iteration-count:1!important}.haha{animation:none}}
 @media(prefers-reduced-motion:reduce){.idle .cube,.typing i{animation:none}.die{transition:none}}
 </style>
 </head>
@@ -317,7 +332,7 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
   <div class="row2"><button class="btn line" data-act="dlg-no">Nastavi igru</button><button class="btn red" data-act="abort">Prekini</button></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
-<script src="jamb.js?v=6"></script>
+<script src="jamb.js?v=7"></script>
 <script>
 'use strict';
 const J = window.Jamb;
@@ -435,6 +450,19 @@ function onMessage(text, c, retained) {
   else if (retained && t.v < S.v) pub(c); // relej čuva starije stanje od našeg: ispravi ga
 }
 
+// Upisana nula (precrtano): svima iskoči emoji.
+function haha(last) {
+  const em = ['🤣', '😂', '🙈', '💀', '😹'][Math.floor(Math.random() * 5)];
+  const who = S.players[last.p] ? S.players[last.p].name : '';
+  const bits = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return `<i style="--x:${Math.round(Math.cos(a) * 150)}px;--y:${Math.round(Math.sin(a) * 130)}px;--r:${Math.round(rnd(-60, 60))}deg">${em}</i>`; }).join('');
+  const el = document.createElement('div');
+  el.className = 'haha';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="bx">${bits}<span class="em">${em}</span><div class="t">HA HA<b>JOJ SARAJ</b></div><small>${esc(who)} · 0 u ${rowName(last.row)} · ${COLNAME[last.col]}</small></div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
 function setState(t) {
   const prev = S;
   S = t;
@@ -449,6 +477,8 @@ function setState(t) {
   saveHistory();
   render();
   if (thrown.length) throwDice(thrown);
+  const L = S.last, P = prev && prev.last;
+  if (prev && L && L.pts === 0 && S.phase !== 'lobby' && !(P && P.p === L.p && P.col === L.col && P.row === L.row)) haha(L);
   // Dva istovremena ulaska: ako je moj pregažen, uđi ponovo.
   if (wantJoin && S.phase === 'lobby' && mi < 0 && S.players.length < J.maxOf(S)) act(s => J.join(s, me.id, me.name));
 }
