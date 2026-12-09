@@ -26,7 +26,12 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 
 /* zaglavlje */
 .top{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 0 12px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.6px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.6px;border:0;background:none;padding:4px 6px 4px 0;margin:-4px 0;border-radius:12px;color:var(--ink);text-decoration:none}
+.logo:active{transform:scale(.96)}
+.resume{display:flex;align-items:center;gap:14px}
+.resume .btn{flex:none;padding:0 20px;text-decoration:none}
+.resume b{display:block;font-size:16px;overflow-wrap:anywhere}
+.resume small{color:var(--mute);font-size:13px}
 .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px}
 .mark i{width:4.5px;height:4.5px;border-radius:50%;place-self:center}
 .mark i.p{background:#fff}
@@ -264,7 +269,7 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
   <div class="row2"><button class="btn line" data-act="dlg-no">Nastavi igru</button><button class="btn red" data-act="abort">Prekini</button></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
-<script src="jamb.js?v=4"></script>
+<script src="jamb.js?v=5"></script>
 <script>
 'use strict';
 const J = window.Jamb;
@@ -342,6 +347,7 @@ function connect() {
   if (!window.mqtt) { main.innerHTML = '<div class="card">Ne mogu da učitam mrežni deo igre. Proveri internet i osveži stranicu.</div>'; return; }
   try { S = JSON.parse(store.get('jamb-room-' + room)); } catch {}
   if (S) loaded = true;
+  store.set('jamb-last', room);
   clients = BROKERS.map(makeClient);
   setTimeout(() => { if (!loaded) { loaded = true; render(); } }, 9000);
 }
@@ -531,7 +537,7 @@ function headerHtml() {
   const mark = Array.from({ length: 9 }, (_, k) => `<i${k === 4 ? ' class="r"' : [0, 2, 6, 8].includes(k) ? ' class="p"' : ''}></i>`).join('');
   const net = room && clients.length ? `<span class="net"><span class="dot${on ? ' ok' : ''}"></span>${on ? '' : 'povezivanje…'}</span>` : '';
   const inv = S && S.phase !== 'lobby' && myIndex() >= 0 ? `<button class="pill" data-act="invite">${LINK_ICON}${copied ? 'Kopirano ✓' : 'Pozovi'}</button>` : '';
-  return `<div class="logo"><span class="mark">${mark}</span>Jamb</div><span class="sp"></span>${net}${inv}`;
+  return `<a class="logo" href="./" data-act="home" aria-label="Jamb — početna strana"><span class="mark">${mark}</span>Jamb</a><span class="sp"></span>${net}${inv}`;
 }
 
 const heroDice = () => `<div class="night idle">${[5, 3, 6].map(v => dieHtml(v, null, 'span')).join('')}</div>`;
@@ -539,8 +545,18 @@ const nameField = () => `<label class="l" for="name">Tvoje ime</label>
     <div class="field"><input id="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="npr. Pera" value="${esc(me.name)}"></div>`;
 const summary = s => `${s.players.length}/${J.maxOf(s)} igrača · ${s.nDice} kockica · ${J.colsOf(s).length} kolona`;
 
+// Nedovršena partija iz koje se izašlo preko logoa: ponudi povratak.
+function resumeHtml() {
+  if (room) return '';
+  const last = (store.get('jamb-last') || '').replace(/[^a-z0-9]/gi, '');
+  let t = null;
+  try { t = JSON.parse(store.get('jamb-room-' + last)); } catch {}
+  if (!last || !t || t.phase === 'end' || !Array.isArray(t.players) || !t.players.some(p => p.id === me.id)) return '';
+  return `<section class="card resume"><div style="flex:1;min-width:0"><b>${t.phase === 'play' ? 'Partija u toku' : 'Soba čeka početak'}</b><small>${esc(t.players.map(p => p.name).join(', '))}</small></div><a class="btn red" href="#${last}">Vrati se</a></section>`;
+}
+
 function formHtml() {
-  return `<section class="card hero">${heroDice()}<div class="body">
+  return `${resumeHtml()}<section class="card hero">${heroDice()}<div class="body">
     <div class="eyebrow"><span class="dot"></span><b>Jamb</b> · ${today}</div>
     <h1 class="title">Nova<br>partija</h1>
     <p class="lead">Napravi sobu, izaberi kolone i broj igrača, pošalji link — svako igra sa svog telefona.</p>
@@ -794,6 +810,7 @@ document.addEventListener('click', e => {
   else if (a === 'dlg-no') dlg.close();
   else if (a === 'abort') { dlg.close(); if (myIndex() >= 0) act(J.abort); }
   else if (a === 'hist-all') { histAll = !histAll; screenHtml = ''; $('#hist') && ($('#hist').dataset.h = ''); render(); }
+  else if (a === 'home') { e.preventDefault(); if (room) location.assign(location.pathname); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (a === 'share') shareLink();
   else if (a === 'copy') copyLink();
   else if (a === 'invite') navigator.share ? shareLink() : copyLink();
