@@ -283,7 +283,7 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
 @keyframes ifade{from{opacity:0}}
 @media(min-width:820px){.istage{--s:76px}}
 @media(prefers-reduced-motion:reduce){.ibr,.ihead,.iskip{animation:none}.ititle span,.ibtn,.intro{transition:none}}
-/* nula: HA HA JOJ SARAJ */
+/* nula: HA HA JOJ ŠARAJ */
 .haha{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle at 50% 45%,#0b0b0c55,#0b0b0c00 70%);animation:hbg 2.4s ease both}
 .haha .bx{position:relative;text-align:center;background:#0b0b0c;color:#fff;border-radius:28px;padding:22px 30px 20px;box-shadow:0 24px 60px #0007;animation:hbox 2.4s cubic-bezier(.2,.9,.3,1.2) both}
 .haha .em{font-size:84px;line-height:1;display:block;animation:hem .7s .15s cubic-bezier(.3,1.6,.5,1) both,hwob .5s .85s ease-in-out 3}
@@ -322,7 +322,7 @@ dialog.dlg::backdrop{background:#0b0b0c73;-webkit-backdrop-filter:blur(3px);back
   <div class="row2"><button class="btn line" data-act="dlg-no">Nastavi igru</button><button class="btn red" data-act="abort">Prekini</button></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
-<script src="jamb.js?v=9"></script>
+<script src="jamb.js?v=10"></script>
 <script>
 'use strict';
 const J = window.Jamb;
@@ -440,17 +440,20 @@ function onMessage(text, c, retained) {
   else if (retained && t.v < S.v) pub(c); // relej čuva starije stanje od našeg: ispravi ga
 }
 
-// Upisana nula (precrtano): svima iskoči emoji.
+// Upisana nula (precrtano): svima iskoči emoji koji se nasumično smenjuje.
+const HAHA = ['🤣', '😂', '🙈', '💀', '😹', '🤡', '🫠', '😵‍💫', '🥴', '😬', '🙃', '🤦', '😭', '🫣', '🐒', '🤪'];
+const pick = () => HAHA[Math.floor(Math.random() * HAHA.length)];
 function haha(last) {
-  const em = ['🤣', '😂', '🙈', '💀', '😹'][Math.floor(Math.random() * 5)];
   const who = S.players[last.p] ? S.players[last.p].name : '';
-  const bits = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return `<i style="--x:${Math.round(Math.cos(a) * 150)}px;--y:${Math.round(Math.sin(a) * 130)}px;--r:${Math.round(rnd(-60, 60))}deg">${em}</i>`; }).join('');
+  const bits = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return `<i style="--x:${Math.round(Math.cos(a) * 150)}px;--y:${Math.round(Math.sin(a) * 130)}px;--r:${Math.round(rnd(-60, 60))}deg">${pick()}</i>`; }).join('');
   const el = document.createElement('div');
   el.className = 'haha';
   el.setAttribute('role', 'status');
-  el.innerHTML = `<div class="bx">${bits}<span class="em">${em}</span><div class="t">HA HA<b>JOJ SARAJ</b></div><small>${esc(who)} · 0 u ${rowName(last.row)} · ${COLNAME[last.col]}</small></div>`;
+  el.innerHTML = `<div class="bx">${bits}<span class="em">${pick()}</span><div class="t">HA HA<b>JOJ ŠARAJ</b></div><small>${esc(who)} · 0 u ${rowName(last.row)} · ${COLNAME[last.col]}</small></div>`;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 2500);
+  const em = el.querySelector('.em');
+  const tick = reduced ? 0 : setInterval(() => { let e; do e = pick(); while (e === em.textContent); em.textContent = e; }, 280);
+  setTimeout(() => { clearInterval(tick); el.remove(); }, 2500);
 }
 
 function setState(t) {
