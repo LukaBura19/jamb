@@ -192,4 +192,97 @@ for (let seed = 1; seed <= 600; seed++) {
   playout(1 + (seed % 6), seed % 2 ? 5 : 6, seed, cols);
 }
 
-console.log('OK — bodovanje, pravila svih kolona i 600 nasumičnih partija (1–6 igrača, sve kombinacije kolona)');
+// ---------- 2 na 2 ----------
+{
+  const t = J.newGame(6, [], 4, true);
+  ['A', 'B', 'C', 'D'].forEach(x => J.join(t, x, x));
+  assert.equal(J.join(t, 'E', 'E'), false, 'tim: najviše 4');
+  assert.equal(J.maxOf(t), 4);
+  J.setup(t, { pair: true });
+  assert.deepEqual(t.players.map(p => p.id), ['A', 'D', 'B', 'C'], 'promena parova: A sa B');
+  J.setup(t, { pair: true }); J.setup(t, { pair: true });
+  assert.deepEqual(t.players.map(p => p.id), ['A', 'B', 'C', 'D'], 'tri promene vraćaju početne parove');
+  assert.notEqual(J.start(t), false);
+  assert.deepEqual(J.sides(t).map(x => x.name), ['A i C', 'B i D']);
+  assert.deepEqual(J.actors(t), [0], 'prvi baca A');
+  assert.equal(J.canWrite(t, 's', 0), false, 'pre bacanja nema upisa');
+  assert.equal(J.canPass(t), false, 'ne preda se bez bacanja');
+  const six = () => 6;
+  J.roll(t, six);
+  assert.equal(J.canWrite(t, 's', 12, 0), false, 'dok traju bacanja tima, ne upisuje se');
+  assert.ok(J.canAnnounce(t, 12), 'prvi saigrač najavljuje posle prvog bacanja');
+  J.roll(t, six);
+  J.pass(t);
+  assert.deepEqual(J.actors(t), [2], 'pa baca C');
+  assert.equal(t.rolls, 0);
+  assert.equal(J.canAnnounce(t, 12), false);
+  J.roll(t, () => 1);
+  J.pass(t);
+  assert.equal(J.canRoll(t), false, 'posle oba bacanja nema više bacanja');
+  assert.deepEqual(J.actors(t), [0, 2], 'biraju oba');
+  assert.equal(t.cands.length, 2);
+  assert.equal(J.canWrite(t, 'n', 12, 0), false, 'najava bez najave tek posle prvog bacanja');
+  assert.ok(J.canWrite(t, 'n', 12, 1), 'C je bacio jednom: najava odmah');
+  J.write(t, 's', 12, 0);
+  assert.equal(t.teams[0].sheet.s[12], 80, 'upisan A-ov jamb šestica');
+  assert.deepEqual([t.last.p, t.last.t], [0, 0]);
+  assert.equal(t.turn, 1, 'sada tim B i D');
+  assert.deepEqual(J.actors(t), [1]);
+  // tim B/D: najava prvog važi za oba bacanja
+  J.roll(t, () => 2);
+  J.announce(t, 3);
+  J.pass(t);
+  J.roll(t, () => 4); J.pass(t);
+  assert.ok(J.canWrite(t, 'n', 3, 0) && J.canWrite(t, 'n', 3, 1));
+  assert.equal(J.canWrite(t, 's', 3, 1), false, 'najavljeno: samo to polje');
+  J.write(t, 'n', 3, 1);
+  assert.equal(t.teams[1].sheet.n[3], 20);
+  assert.deepEqual(J.actors(t), [2], 'sledeći put tim A/C počinje C');
+  // isti potez: drugi pokušaj upisa (oba kliknu) se odbija
+  assert.equal(J.write(t, 'n', 3, 1), false);
+}
+
+// cela timska partija: nikad zaglavljena, 13 × kolone poteza po timu, oba saigrača bacaju
+function teamPlayout(nDice, seed, cols) {
+  let x = seed;
+  const rnd = () => (x = (x * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const d6 = () => 1 + Math.floor(rnd() * 6);
+  const g = J.newGame(nDice, cols, 4, true);
+  for (let i = 0; i < 4; i++) J.join(g, 'p' + i, 'I' + i);
+  if (seed % 3) J.setup(g, { pair: true });
+  J.start(g);
+  const nc = g.cols.length;
+  let turns = 0;
+  const rolledBy = new Set();
+  while (g.phase === 'play') {
+    const team = g.turn;
+    for (let sub = 0; sub < 2; sub++) {
+      const [who] = J.actors(g);
+      assert.ok(g.teams[team].m.includes(who));
+      rolledBy.add(who);
+      assert.ok(J.canRoll(g));
+      J.roll(g, d6);
+      if (sub === 0 && g.ann == null && rnd() < 0.3) {
+        const free = g.teams[team].sheet.n.map((v, i) => (v === null ? i : -1)).filter(i => i >= 0);
+        if (free.length) J.announce(g, free[Math.floor(rnd() * free.length)]);
+      }
+      while (J.canRoll(g) && rnd() < 0.6) { g.dice.forEach((_, i) => rnd() < 0.4 && J.hold(g, i)); J.roll(g, d6); }
+      assert.notEqual(J.pass(g), false);
+    }
+    const legal = [];
+    for (const ci of [0, 1]) for (const c of g.cols) for (let r = 0; r < 13; r++) if (J.canWrite(g, c, r, ci)) legal.push([c, r, ci]);
+    assert.ok(legal.length, 'tim zaglavljen ' + JSON.stringify(g));
+    const [c, r, ci] = legal[Math.floor(rnd() * legal.length)];
+    assert.notEqual(J.write(g, c, r, ci), false);
+    turns++;
+    if (g.phase === 'play') assert.equal(g.turn, 1 - team);
+  }
+  assert.equal(turns, 13 * nc * 2);
+  assert.equal(rolledBy.size, 4, 'svako je bacao');
+  for (const sd of J.sides(g)) assert.ok(J.full(sd.sheet));
+  assert.notEqual(J.rematch(g), false);
+  assert.equal(J.total(g.teams[0].sheet), 0);
+}
+for (let seed = 1; seed <= 300; seed++) teamPlayout(seed % 2 ? 5 : 6, seed, XC.filter((_, i) => (seed >> i) & 1));
+
+console.log('OK — bodovanje, pravila svih kolona, 600 nasumičnih partija (1–6 igrača) i 300 partija 2 na 2 (sve kombinacije kolona)');

@@ -59,14 +59,34 @@
   const colsOf = s => s.cols || BASE; // igre napravljene pre izbora kolona imaju samo osnovne 4
   const emptySheet = cols => Object.fromEntries(cols.map(c => [c, Array(13).fill(null)]));
   const clampMax = m => Math.min(6, Math.max(2, Math.round(+m) || 2));
-  const maxOf = s => s.max || 4; // stare igre: do 4
-  const newGame = (nDice, cols, max) => ({ v: 0, n: 0, phase: 'lobby', nDice: nDice === 5 ? 5 : 6, cols: normCols(cols), max: clampMax(max), players: [], starter: 0 });
+  const maxOf = s => (s.team ? 4 : s.max || 4); // stare igre: do 4; 2 na 2 uvek 4
+  const newGame = (nDice, cols, max, team) => ({ v: 0, n: 0, phase: 'lobby', nDice: nDice === 5 ? 5 : 6, cols: normCols(cols), max: team ? 4 : clampMax(max), team: !!team, players: [], starter: 0 });
+
+  // 2 na 2: 1. i 3. igrač su jedan tim, 2. i 4. drugi; tim ima zajednički listić.
+  // Potez tima: prvi saigrač baca (do 3 puta) pa preda, drugi baca, pa tim bira koje bacanje upisuje.
+  // sub: 0 = baca prvi, 1 = baca drugi, 2 = biraju. Ko baca prvi smenjuje se (first).
+  const teamOn = s => !!(s.team && s.teams);
+  const sheetOf = s => (teamOn(s) ? s.teams[s.turn].sheet : s.players[s.turn].sheet);
+  const sides = s => (teamOn(s)
+    ? s.teams.map(t => ({ name: t.m.map(i => s.players[i].name).join(' i '), sheet: t.sheet, m: t.m }))
+    : s.players.map((p, i) => ({ name: p.name, sheet: p.sheet, m: [i] })));
+  const sideOf = (s, pi) => (teamOn(s) ? s.teams.findIndex(t => t.m.includes(pi)) : pi);
+  function actors(s) {
+    if (s.phase !== 'play') return [];
+    if (!teamOn(s)) return [s.turn];
+    const t = s.teams[s.turn];
+    return s.sub === 2 ? t.m.slice() : [t.m[(t.first + s.sub) % 2]];
+  }
+  // Bacanje koje se upisuje: u timu jedno od dva završena (ci), inače trenutno.
+  const cand = (s, ci) => (teamOn(s) ? (s.sub === 2 && s.cands[ci]) || null : { dice: s.dice, rolls: s.rolls, by: s.turn });
 
   function resetTurn(s) {
     s.rolls = 0;
     s.dice = Array(s.nDice).fill(0);
     s.held = Array(s.nDice).fill(false);
     s.ann = null;
+    s.sub = 0;
+    s.cands = [];
   }
 
   function join(s, id, name) {
@@ -79,15 +99,30 @@
     if (s.phase !== 'lobby') return false;
     if (o.nDice) s.nDice = o.nDice === 5 ? 5 : 6;
     if (o.cols) s.cols = normCols(o.cols);
-    if (o.max) s.max = Math.max(clampMax(o.max), s.players.length);
+    if (o.team !== undefined) {
+      if (o.team && s.players.length > 4) return false;
+      s.team = !!o.team;
+      s.max = s.team ? 4 : Math.max(s.max || 4, s.players.length);
+    }
+    if (o.max && !s.team) s.max = Math.max(clampMax(o.max), s.players.length);
+    // Promena parova: partner prvog igrača postaje sledeći od preostala tri.
+    if (o.pair && s.team && s.players.length === 4) { const p = s.players; s.players = [p[0], p[3], p[1], p[2]]; }
   }
 
   function start(s) {
     if (!s.players.length || s.phase === 'play') return false;
+    if (s.team && s.players.length !== 4) return false;
     s.cols = colsOf(s);
-    s.players.forEach(p => { p.sheet = emptySheet(s.cols); });
+    if (s.team) {
+      s.players.forEach(p => { delete p.sheet; });
+      s.teams = [0, 1].map(t => ({ m: [t, t + 2], first: Math.floor(s.starter / 2) % 2, sheet: emptySheet(s.cols) }));
+      s.turn = s.starter % 2;
+    } else {
+      delete s.teams;
+      s.players.forEach(p => { p.sheet = emptySheet(s.cols); });
+      s.turn = s.starter % s.players.length;
+    }
     s.phase = 'play';
-    s.turn = s.starter % s.players.length;
     s.last = null;
     s.dir = null;
     s.aborted = false;
@@ -116,7 +151,6 @@
     s.phase = 'lobby';
   }
 
-  const sheetOf = s => s.players[s.turn].sheet;
   // Dojava: polje koje je prethodni igrač najavio igrač na potezu mora da igra u koloni Dojava (ako je prazno).
   function forced(s) {
     if (s.phase !== 'play' || s.dir == null) return null;
@@ -124,9 +158,14 @@
     return dj && dj[s.dir] === null ? s.dir : null;
   }
 
-  function canWrite(s, col, row) {
-    if (s.phase !== 'play' || s.rolls < 1) return false;
-    const sh = sheetOf(s);
+  function canWrite(s, col, row, ci) {
+    if (s.phase !== 'play' || (teamOn(s) && s.sub !== 2)) return false;
+    const c = cand(s, ci);
+    return !!c && c.rolls >= 1 && fits(s, sheetOf(s), col, row, c.rolls);
+  }
+
+  // Da li rezultat bačen `rolls` puta sme u polje (bez obzira ko je na potezu).
+  function fits(s, sh, col, row, rolls) {
     if (!sh[col] || sh[col][row] !== null) return false;
     const f = forced(s);
     if (f != null) return col === 'dj' && row === f;
@@ -136,7 +175,7 @@
       case 'u': return sh.u.lastIndexOf(null) === row;
       case 's': return true;
       case 'n': // upis odmah posle prvog bacanja ne traži najavu
-      case 'r': return s.rolls === 1;
+      case 'r': return rolls === 1;
       case 'm':
       case 'a': return CHAINS[col].some(order => order.find(r => sh[col][r] === null) === row);
       case 'dj': return othersFull(sh, ['dj', 'o']); // bez dojave se popunjava tek kad ostane samo ona
@@ -146,11 +185,11 @@
   }
 
   function canRoll(s) {
-    if (s.phase !== 'play' || s.rolls >= 3) return false;
+    if (s.phase !== 'play' || s.rolls >= 3 || (teamOn(s) && s.sub === 2)) return false;
     if (s.rolls !== 1 || s.ann != null) return true;
     // Najava i ručna se upisuju samo posle prvog bacanja: ako posle drugog ne bi bilo gde da se upiše, mora sad.
-    const later = Object.assign({}, s, { rolls: 2 });
-    return Object.keys(sheetOf(s)).some(c => ROWS.some((_, r) => canWrite(later, c, r)));
+    const sh = sheetOf(s);
+    return Object.keys(sh).some(c => ROWS.some((_, r) => fits(s, sh, c, r, 2)));
   }
 
   function roll(s, rnd) {
@@ -160,12 +199,12 @@
   }
 
   function hold(s, i) {
-    if (s.phase !== 'play' || s.rolls < 1 || s.rolls >= 3 || !(i in s.held)) return false;
+    if (s.phase !== 'play' || s.rolls < 1 || s.rolls >= 3 || (teamOn(s) && s.sub === 2) || !(i in s.held)) return false;
     s.held[i] = !s.held[i];
   }
 
   function canAnnounce(s, row) {
-    return s.phase === 'play' && s.rolls === 1 && s.ann == null && forced(s) == null && sheetOf(s).n[row] === null;
+    return s.phase === 'play' && s.rolls === 1 && (!teamOn(s) || s.sub === 0) && s.ann == null && forced(s) == null && sheetOf(s).n[row] === null;
   }
 
   function announce(s, row) {
@@ -173,18 +212,31 @@
     s.ann = row;
   }
 
-  function write(s, col, row) {
-    if (!canWrite(s, col, row)) return false;
-    const pts = score(row, s.dice, s.rolls);
+  // 2 na 2: saigrač završava svoja bacanja i predaje (posle drugog se bira).
+  const canPass = s => s.phase === 'play' && teamOn(s) && s.sub < 2 && s.rolls >= 1;
+  function pass(s) {
+    if (!canPass(s)) return false;
+    s.cands.push({ dice: s.dice.slice(), rolls: s.rolls, by: actors(s)[0] });
+    s.sub++;
+    s.rolls = 0;
+    s.dice = Array(s.nDice).fill(0);
+    s.held = Array(s.nDice).fill(false);
+  }
+
+  function write(s, col, row, ci) {
+    if (!canWrite(s, col, row, ci)) return false;
+    const c = cand(s, ci);
+    const pts = score(row, c.dice, c.rolls);
     sheetOf(s)[col][row] = pts;
-    s.last = { p: s.turn, col, row, pts };
+    s.last = { p: c.by, t: s.turn, col, row, pts };
     s.dir = colsOf(s).includes('dj') && s.ann != null ? s.ann : null;
-    if (s.players.every(p => full(p.sheet))) { s.phase = 'end'; s.endedAt = Date.now(); s.rolls = 0; s.ann = null; s.dir = null; return; }
-    s.turn = (s.turn + 1) % s.players.length;
+    if (sides(s).every(sd => full(sd.sheet))) { s.phase = 'end'; s.endedAt = Date.now(); s.rolls = 0; s.ann = null; s.dir = null; return; }
+    if (teamOn(s)) s.teams[s.turn].first ^= 1;
+    s.turn = (s.turn + 1) % (teamOn(s) ? 2 : s.players.length);
     resetTurn(s);
   }
 
-  const api = { ROWS, ALL, BASE, COLS, score, sums, total, full, colsOf, maxOf, newGame, join, setup, start, rematch, toLobby, abort, forced, canRoll, roll, hold, canAnnounce, announce, canWrite, write };
+  const api = { ROWS, ALL, BASE, COLS, score, sums, total, full, colsOf, maxOf, newGame, join, setup, start, rematch, toLobby, abort, forced, canRoll, roll, hold, canAnnounce, announce, canWrite, write, sides, sideOf, actors, cand, canPass, pass };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Jamb = api;
 })(this);
